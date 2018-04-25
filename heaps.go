@@ -1,67 +1,105 @@
-package ds
+package gods
 
-const (
-	MIN_HEAP = 1
-	MAX_HEAP = 2
-)
-
-type HeapNode interface {
-	NodeWeightFn() int
+func NewHeap(mode int) *Heap {
+	h := new(Heap)
+	h.Mode = mode
+	h.Node = make([]HeapNode, 0)
+	return h
 }
 
-type Heap struct {
-	Node []*HeapNode
-	Mode int
-}
-
-func minHeapify(Node []*HeapNode) {
-	l := len(Node)
+func (h *Heap) reHeapifyMin() {
+	l := len(h.Node)
 	for i := l/2 - 1; i >= 0; i-- {
-		n := Node[i]
-		ln := Node[2i]
-		if n.NodeWeightFn() > ln.NodeWeightFn() {
-			temp := Node[2*i]
-			Node[2*i] = ln
-			Node[i] = temp
+		n := h.Node[i]
+		ln := h.Node[2*i]
+		if n.GetHeapNodeCost() > ln.GetHeapNodeCost() {
+			temp := h.Node[2*i]
+			h.Node[2*i] = ln
+			h.Node[i] = temp
 		}
 
 		if (2*i + 1) < l {
-			rn := Node[2*i+1]
-			if n.NodeWeightFn() > rn.NodeWeightFn() {
-				temp := Node[2*i+1]
-				Node[2*i+1] = ln
-				Node[i] = temp
+			rn := h.Node[2*i+1]
+			if n.GetHeapNodeCost() > rn.GetHeapNodeCost() {
+				temp := h.Node[2*i+1]
+				h.Node[2*i+1] = ln
+				h.Node[i] = temp
 			}
 		}
 	}
 }
 
-func maxHeapify(Node []*HeapNode) {
-	l := len(Node)
+func (h *Heap) reHeapifyMax() {
+	l := len(h.Node)
 	for i := l/2 - 1; i >= 0; i-- {
-		n := Node[i]
-		ln := Node[2i]
-		if n.NodeWeightFn() < ln.NodeWeightFn() {
-			temp := Node[2*i]
-			Node[2*i] = ln
-			Node[i] = temp
+		n := h.Node[i]
+		ln := h.Node[2*i]
+		if n.GetHeapNodeCost() < ln.GetHeapNodeCost() {
+			temp := h.Node[2*i]
+			h.Node[2*i] = ln
+			h.Node[i] = temp
 		}
 
 		if (2*i + 1) < l {
-			rn := Node[2*i+1]
-			if n.NodeWeightFn() < rn.NodeWeightFn() {
-				temp := Node[2*i+1]
-				Node[2*i+1] = ln
-				Node[i] = temp
+			rn := h.Node[2*i+1]
+			if n.GetHeapNodeCost() < rn.GetHeapNodeCost() {
+				temp := h.Node[2*i+1]
+				h.Node[2*i+1] = ln
+				h.Node[i] = temp
 			}
 		}
 	}
 }
 
-func Heapify(h *Heap) {
-	if h.Mode == MIN_HEAP {
-		minHeapify(h.Node)
+func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
+	if !inorder {
+		for _, v := range h.Node {
+			c := callBack(v)
+			switch c {
+			case WALK_FAIL:
+				return WALK_FAIL
+			case WALK_FORWARD:
+				continue
+			case WALK_STOP:
+				break
+			}
+		}
 	} else {
-		maxHeapify(h.Node)
+		/* NOT SUPPORTED YET */
+		return WALK_FAIL
 	}
+	return WALK_FINISH
+}
+
+func (h *Heap) reHeapify() {
+	if h.Mode == MIN_HEAP {
+		h.reHeapifyMin()
+	} else {
+		h.reHeapifyMax()
+	}
+}
+
+func (h *Heap) EnQueue(n HeapNode) {
+	h.Node = append(h.Node, n)
+	h.reHeapify()
+}
+
+func (h *Heap) DeQueue() HeapNode {
+	var n HeapNode
+
+	if len(h.Node) == 0 {
+		return nil
+	}
+
+	n = h.Node[0]
+	h.Node = h.Node[1:]
+	return n
+}
+
+func (h *Heap) PeekAt() (n HeapNode) {
+	if len(h.Node) == 0 {
+		return
+	}
+	n = h.Node[0]
+	return
 }

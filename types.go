@@ -1,4 +1,29 @@
-package ds
+package gods
+
+/* Heap Types */
+const (
+	MIN_HEAP = 1
+	MAX_HEAP = 2
+
+	WALK_FORWARD = 1
+	WALK_FINISH  = 0
+	WALK_FAIL    = -1
+	WALK_STOP    = 2
+)
+
+/* Dont think there is a better way to set cost and automatically reHeapify
+ * This method avoids another copy of cost value, which helps in reducing descrepancy
+ */
+type HeapNode interface {
+	GetHeapNodeCost() int
+}
+
+type Heap struct {
+	Node []HeapNode
+	Mode int
+}
+
+type HeapWalkCallBack func(HeapNode) int
 
 const (
 	SUCCESS     = 0
@@ -6,6 +31,7 @@ const (
 	BAD_REQUEST = 2
 )
 
+/* Graph Types */
 type GraphError struct {
 	Code int
 	Str  string
@@ -21,7 +47,7 @@ type GraphVertex interface {
 
 type Path []GraphVertex
 
-type EdgeCostFn func(vfrom, vto) int
+type EdgeCostFn func(vfrom *GraphVertex, vto *GraphVertex) int
 
 type GraphEdge struct {
 	vfrom  *GraphVertex // From Vertex
@@ -30,9 +56,19 @@ type GraphEdge struct {
 	Cost   int          // A static value of the cost, Funciton has higher priority over the static cost
 }
 
+/* Heap Implementor */
+func (ge *GraphEdge) GetHeapNodeCost() int {
+
+	if ge.CostFn != nil {
+		return ge.CostFn(ge.vfrom, ge.vto)
+	} else {
+		return ge.Cost
+	}
+}
+
 type Graph struct {
 	Vertices map[string]*GraphVertex // A Map of all veriticed mapped by their string name
 	Directed bool                    // Is this a directed graph or an undirected one
 	DCost    int                     // Cost of disconnected edge
-	Edges    map[string][]*GraphEdge // A Map of all edges froma a particvular vertex
+	Edges    map[string]*Heap        // A Map of all edges froma a particvular vertex,
 }

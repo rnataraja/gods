@@ -1,41 +1,56 @@
-package graphs
+package gods
 
 func NewGraph(directed bool, dCost int) *Graph {
 
 	g := new(Graph)
-	g.Edges = make(map[string][]*GraphEdge)
+	g.Edges = make(map[string]*Heap)
 	g.Vertices = make(map[string]*GraphVertex)
 	g.Directed = directed
 	g.DCost = dCost
 	return g
 }
 
-func (g *GraphEdge) NodeWeight() int {
-	if g.CostFn {
-		return g.CostFn()
-	} else {
-		return g.Cost
-	}
-}
-
 func (g *Graph) AddVertex(v *GraphVertex) *GraphError {
-	ok, _ := g[v.GetVertexName()]
-	if ok {
-		return &GraphError{Code: DUP_REQUEST, "Duplicate Vertex Name"}
+	n := (*v).GetVertexName()
+	if n == "" {
+		return nil
 	}
-	g[v.GetVertexName()] = v
+
+	_, ok := g.Vertices[(*v).GetVertexName()]
+	if ok {
+		return &GraphError{Code: DUP_REQUEST, Str: "Duplicate Vertex Name"}
+	}
+	g.Vertices[n] = v
+	g.Edges[n] = NewHeap(MIN_HEAP)
 	return nil
 }
 
-func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeCostFn) {
+func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeCostFn) *GraphError {
 
-	ok, _ := g[vf.GetVertexName()]
+	nf := (*vf).GetVertexName()
+	nt := (*vt).GetVertexName()
+
+	_, ok := g.Vertices[nf]
 	if !ok {
 		return &GraphError{Code: BAD_REQUEST, Str: "From Vertex is unknown"}
 	}
-	ok, _ = g[vt.GetVertexName()]
+	_, ok = g.Vertices[nt]
 	if !ok {
 		return &GraphError{Code: BAD_REQUEST, Str: "To Vertex is unknown"}
+	}
+
+	edges, ok := g.Edges[nf]
+	if ok {
+		st := edges.HeapTraverse(false, func(n HeapNode) int {
+			ge, ok := n.(*GraphEdge)
+			if ok && (*ge.vto).GetVertexName() == nt {
+				return WALK_FAIL
+			}
+			return WALK_FORWARD
+		})
+		if st == WALK_FAIL {
+			return &GraphError{Code: DUP_REQUEST, Str: "Duplicated Edge"}
+		}
 	}
 
 	// We know both vertices, add the edge
@@ -44,9 +59,21 @@ func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeC
 	ge.CostFn = costfn
 	ge.vfrom = vf
 	ge.vto = vt
+	es := g.Edges[nf]
+	es.EnQueue(ge)
 
-	es := g.Edges[vf.GetVertexName()]
-	es = append(es, ge)
+	/* If this is not a directed graph, then we need to add the edge in the other direction as well */
+	if !g.Directed {
+		ge = new(GraphEdge)
+		ge.Cost = cost
+		ge.CostFn = costfn
+		ge.vfrom = vt
+		ge.vto = vt
+		es := g.Edges[nf]
+		es.EnQueue(ge)
+	}
+
+	return nil
 }
 
 /* This function will go through the graph and return an optimized graph with
@@ -59,16 +86,24 @@ func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeC
  */
 func (g *Graph) CompressEdges() *Graph {
 
+	return nil
 }
 
-func (g *Graph) RunDijkstra(fromV *GraphVertex) []Paths {
+func (g *Graph) RunDijkstra(fromV *GraphVertex) []Path {
 
+	return nil
+}
+
+func (g *Graph) MinSpanningTree(fromV *GraphVertex) Path {
+
+	return nil
 }
 
 func (g *Graph) FindHamiltonCycle() []*GraphVertex {
 
+	return nil
 }
 
-func (g *Graph) GetMst() []Paths {
+func (g *Graph) GetMst() {
 
 }
