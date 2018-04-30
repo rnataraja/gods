@@ -1,51 +1,55 @@
 package gods
 
-func NewHeap(mode int) *Heap {
+func NewHeap(mode int, nodes []HeapNode) *Heap {
 	h := new(Heap)
 	h.Mode = mode
-	h.Node = make([]HeapNode, 0)
+	if h.Nodes == nil {
+		h.Nodes = make([]HeapNode, 0)
+	} else {
+		h.Nodes = nodes
+	}
 	return h
 }
 
-func (h *Heap) reHeapifyMin() {
-	l := len(h.Node)
+func (h *Heap) reHeapifyMinUp() {
+	l := len(h.Nodes)
 	for i := l/2 - 1; i >= 0; i-- {
-		n := h.Node[i]
-		ln := h.Node[2*i]
+		n := h.Nodes[i]
+		ln := h.Nodes[2*i]
 		if n.GetHeapNodeCost() > ln.GetHeapNodeCost() {
-			temp := h.Node[2*i]
-			h.Node[2*i] = ln
-			h.Node[i] = temp
+			temp := h.Nodes[2*i]
+			h.Nodes[2*i] = ln
+			h.Nodes[i] = temp
 		}
 
 		if (2*i + 1) < l {
-			rn := h.Node[2*i+1]
+			rn := h.Nodes[2*i+1]
 			if n.GetHeapNodeCost() > rn.GetHeapNodeCost() {
-				temp := h.Node[2*i+1]
-				h.Node[2*i+1] = ln
-				h.Node[i] = temp
+				temp := h.Nodes[2*i+1]
+				h.Nodes[2*i+1] = ln
+				h.Nodes[i] = temp
 			}
 		}
 	}
 }
 
-func (h *Heap) reHeapifyMax() {
-	l := len(h.Node)
+func (h *Heap) reHeapifyMaxUp() {
+	l := len(h.Nodes)
 	for i := l/2 - 1; i >= 0; i-- {
-		n := h.Node[i]
-		ln := h.Node[2*i]
+		n := h.Nodes[i]
+		ln := h.Nodes[2*i]
 		if n.GetHeapNodeCost() < ln.GetHeapNodeCost() {
-			temp := h.Node[2*i]
-			h.Node[2*i] = ln
-			h.Node[i] = temp
+			temp := h.Nodes[2*i]
+			h.Nodes[2*i] = ln
+			h.Nodes[i] = temp
 		}
 
 		if (2*i + 1) < l {
-			rn := h.Node[2*i+1]
+			rn := h.Nodes[2*i+1]
 			if n.GetHeapNodeCost() < rn.GetHeapNodeCost() {
-				temp := h.Node[2*i+1]
-				h.Node[2*i+1] = ln
-				h.Node[i] = temp
+				temp := h.Nodes[2*i+1]
+				h.Nodes[2*i+1] = ln
+				h.Nodes[i] = temp
 			}
 		}
 	}
@@ -53,7 +57,7 @@ func (h *Heap) reHeapifyMax() {
 
 func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
 	if !inorder {
-		for _, v := range h.Node {
+		for _, v := range h.Nodes {
 			c := callBack(v)
 			switch c {
 			case WALK_FAIL:
@@ -71,35 +75,39 @@ func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
 	return WALK_FINISH
 }
 
-func (h *Heap) reHeapify() {
+func (h *Heap) reHeapifyUp() {
 	if h.Mode == MIN_HEAP {
-		h.reHeapifyMin()
+		h.reHeapifyMinUp()
 	} else {
-		h.reHeapifyMax()
+		h.reHeapifyMaxUp()
 	}
 }
 
+func (h *Heap) ReBuildHeap() {
+
+}
+
 func (h *Heap) EnQueue(n HeapNode) {
-	h.Node = append(h.Node, n)
-	h.reHeapify()
+	h.Nodes = append(h.Nodes, n)
+	h.reHeapifyUp()
 }
 
 func (h *Heap) DeQueue() HeapNode {
 	var n HeapNode
 
-	if len(h.Node) == 0 {
+	if len(h.Nodes) == 0 {
 		return nil
 	}
 
-	n = h.Node[0]
-	h.Node = h.Node[1:]
+	n = h.Nodes[0]
+	h.Nodes = h.Nodes[1:]
 	return n
 }
 
 func (h *Heap) PeekAt() (n HeapNode) {
-	if len(h.Node) == 0 {
+	if len(h.Nodes) == 0 {
 		return
 	}
-	n = h.Node[0]
+	n = h.Nodes[0]
 	return
 }

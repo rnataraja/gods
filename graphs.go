@@ -3,11 +3,26 @@ package gods
 func NewGraph(directed bool, dCost int) *Graph {
 
 	g := new(Graph)
-	g.Edges = make(map[string]*Heap)
+	g.EdgeHeap = make(map[string]*Heap)
+	g.EdgeMap = make(map[string]map[string]*GraphEdge)
 	g.Vertices = make(map[string]*GraphVertex)
 	g.Directed = directed
 	g.DCost = dCost
 	return g
+}
+
+func (g *Graph) DupGraph() *Graph {
+	gDup := NewGraph(g.Directed, g.DCost)
+	for _, v := range g.Vertices {
+		gDup.AddVertex(v)
+	}
+
+	for _, v := range g.EdgeMap {
+		for _, ge := range v {
+			gDup.AddEdge(ge.vfrom, ge.vto, ge.Cost, ge.CostFn)
+		}
+	}
+	return gDup
 }
 
 func (g *Graph) AddVertex(v *GraphVertex) *GraphError {
@@ -21,7 +36,31 @@ func (g *Graph) AddVertex(v *GraphVertex) *GraphError {
 		return &GraphError{Code: DUP_REQUEST, Str: "Duplicate Vertex Name"}
 	}
 	g.Vertices[n] = v
-	g.Edges[n] = NewHeap(MIN_HEAP)
+	g.EdgeHeap[n] = NewHeap(MIN_HEAP, nil)
+	ve := make(map[string]*GraphEdge)
+	g.EdgeMap[n] = ve
+	return nil
+}
+
+func (g *Graph) addEdgeToGraph(ge *GraphEdge) *GraphError {
+
+	/* Enqueue the edge to heap  */
+	nm := (*ge.vfrom).GetVertexName()
+	h, ok := g.EdgeHeap[nm]
+	if !ok {
+		h = NewHeap(MIN_HEAP, nil)
+	}
+	h.EnQueue(ge)
+	g.EdgeHeap[nm] = h
+
+	/* Add the Edge to vertex Edge Map*/
+	es, ok := g.EdgeMap[nm]
+	if !ok {
+		panic("Something really bad, Cannot find Vertex in Map")
+		return &GraphError{Code: DUP_REQUEST, Str: "Duplicate Vertex Name"}
+	}
+	es[(*ge.vto).GetVertexName()] = ge
+	g.EdgeMap[nm] = es
 	return nil
 }
 
@@ -39,16 +78,10 @@ func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeC
 		return &GraphError{Code: BAD_REQUEST, Str: "To Vertex is unknown"}
 	}
 
-	edges, ok := g.Edges[nf]
+	edges, ok := g.EdgeMap[nf]
 	if ok {
-		st := edges.HeapTraverse(false, func(n HeapNode) int {
-			ge, ok := n.(*GraphEdge)
-			if ok && (*ge.vto).GetVertexName() == nt {
-				return WALK_FAIL
-			}
-			return WALK_FORWARD
-		})
-		if st == WALK_FAIL {
+		_, ok := edges[nt]
+		if ok {
 			return &GraphError{Code: DUP_REQUEST, Str: "Duplicated Edge"}
 		}
 	}
@@ -59,8 +92,10 @@ func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeC
 	ge.CostFn = costfn
 	ge.vfrom = vf
 	ge.vto = vt
-	es := g.Edges[nf]
-	es.EnQueue(ge)
+	err := g.addEdgeToGraph(ge)
+	if err != nil {
+		return err
+	}
 
 	/* If this is not a directed graph, then we need to add the edge in the other direction as well */
 	if !g.Directed {
@@ -69,10 +104,30 @@ func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeC
 		ge.CostFn = costfn
 		ge.vfrom = vt
 		ge.vto = vt
-		es := g.Edges[nf]
-		es.EnQueue(ge)
+		g.addEdgeToGraph(ge)
+		if err != nil {
+			/* TBD REMOVE PREVIOUS EDGE FROM GRAPH */
+			return err
+		}
 	}
 
+	return nil
+}
+
+func (g *Graph) DeleteEdge(vf *GraphVertex, vt *GraphVertex) *GraphError {
+	nf := (*vf).GetVertexName()
+	nt := (*vt).GetVertexName()
+
+	_, ok := g.Vertices[nf]
+	if !ok {
+		return &GraphError{Code: BAD_REQUEST, Str: "From Vertex is unknown"}
+	}
+	_, ok = g.Vertices[nt]
+	if !ok {
+		return &GraphError{Code: BAD_REQUEST, Str: "To Vertex is unknown"}
+	}
+
+	/* TBD */
 	return nil
 }
 
@@ -90,11 +145,6 @@ func (g *Graph) CompressEdges() *Graph {
 }
 
 func (g *Graph) RunDijkstra(fromV *GraphVertex) []Path {
-
-	return nil
-}
-
-func (g *Graph) MinSpanningTree(fromV *GraphVertex) Path {
 
 	return nil
 }

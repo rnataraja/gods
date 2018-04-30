@@ -19,16 +19,17 @@ type HeapNode interface {
 }
 
 type Heap struct {
-	Node []HeapNode
-	Mode int
+	Nodes []HeapNode
+	Mode  int
 }
 
 type HeapWalkCallBack func(HeapNode) int
 
 const (
-	SUCCESS     = 0
-	DUP_REQUEST = 1
-	BAD_REQUEST = 2
+	SUCCESS        = 0
+	INTERNAL_ERROR = 1
+	DUP_REQUEST    = 2
+	BAD_REQUEST    = 3
 )
 
 /* Graph Types */
@@ -67,8 +68,9 @@ func (ge *GraphEdge) GetHeapNodeCost() int {
 }
 
 type Graph struct {
-	Vertices map[string]*GraphVertex // A Map of all veriticed mapped by their string name
-	Directed bool                    // Is this a directed graph or an undirected one
-	DCost    int                     // Cost of disconnected edge
-	Edges    map[string]*Heap        // A Map of all edges froma a particvular vertex,
+	Vertices map[string]*GraphVertex          // A Map of all veriticed mapped by their string name
+	Directed bool                             // Is this a directed graph or an undirected one
+	DCost    int                              // Cost of disconnected edge
+	EdgeHeap map[string]*Heap                 // A heap of all edges froma a particvular vertex,
+	EdgeMap  map[string]map[string]*GraphEdge // A Map of all Edges for each Vertex
 }
