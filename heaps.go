@@ -1,5 +1,9 @@
 package gods
 
+import (
+	"fmt"
+)
+
 func NewHeap(mode int, nodes []HeapNode) *Heap {
 	h := new(Heap)
 	h.Mode = mode
@@ -9,50 +13,6 @@ func NewHeap(mode int, nodes []HeapNode) *Heap {
 		h.Nodes = nodes
 	}
 	return h
-}
-
-func (h *Heap) reHeapifyMinUp() {
-	l := len(h.Nodes)
-	for i := l/2 - 1; i >= 0; i-- {
-		n := h.Nodes[i]
-		ln := h.Nodes[2*i]
-		if n.GetHeapNodeCost() > ln.GetHeapNodeCost() {
-			temp := h.Nodes[2*i]
-			h.Nodes[2*i] = ln
-			h.Nodes[i] = temp
-		}
-
-		if (2*i + 1) < l {
-			rn := h.Nodes[2*i+1]
-			if n.GetHeapNodeCost() > rn.GetHeapNodeCost() {
-				temp := h.Nodes[2*i+1]
-				h.Nodes[2*i+1] = ln
-				h.Nodes[i] = temp
-			}
-		}
-	}
-}
-
-func (h *Heap) reHeapifyMaxUp() {
-	l := len(h.Nodes)
-	for i := l/2 - 1; i >= 0; i-- {
-		n := h.Nodes[i]
-		ln := h.Nodes[2*i]
-		if n.GetHeapNodeCost() < ln.GetHeapNodeCost() {
-			temp := h.Nodes[2*i]
-			h.Nodes[2*i] = ln
-			h.Nodes[i] = temp
-		}
-
-		if (2*i + 1) < l {
-			rn := h.Nodes[2*i+1]
-			if n.GetHeapNodeCost() < rn.GetHeapNodeCost() {
-				temp := h.Nodes[2*i+1]
-				h.Nodes[2*i+1] = ln
-				h.Nodes[i] = temp
-			}
-		}
-	}
 }
 
 func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
@@ -75,21 +35,99 @@ func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
 	return WALK_FINISH
 }
 
-func (h *Heap) reHeapifyUp() {
-	if h.Mode == MIN_HEAP {
-		h.reHeapifyMinUp()
-	} else {
-		h.reHeapifyMaxUp()
+func (h *Heap) PeekAt() (n HeapNode) {
+	if len(h.Nodes) == 0 {
+		return
+	}
+	n = h.Nodes[0]
+	return
+}
+
+/* Check violation based on mode of the heap */
+func violatesHeap(pn HeapNode, cn HeapNode, mode int) bool {
+	if mode == MAX_HEAP {
+		return (pn.GetHeapNodeCost() < cn.GetHeapNodeCost())
+	}
+	return (pn.GetHeapNodeCost() > cn.GetHeapNodeCost())
+}
+
+/* How do we efficiently pull up */
+func floatUp(nodes []HeapNode, mode int) {
+
+	n := len(nodes)
+
+	for i := n / 2; i >= 0; i-- {
+		p := i
+		l := 2*i + 1
+		r := l + 1
+
+		if l < n {
+			ln := nodes[l]
+			pn := nodes[p]
+			if violatesHeap(pn, ln, mode) {
+				temp := nodes[p]
+				nodes[p] = ln
+				nodes[l] = temp
+			}
+		}
+
+		if r < n {
+			rn := nodes[r]
+			pn := nodes[p]
+			if violatesHeap(pn, rn, mode) {
+				temp := nodes[p]
+				nodes[i] = rn
+				nodes[r] = temp
+			}
+		}
 	}
 }
 
-func (h *Heap) ReBuildHeap() {
+/* Scope of improvement of run time here, we potentially have to run
+ * only along the path of changes. Instead of this current loop
+ * that runs through all of them.
+ */
+func sinkDown(nodes []HeapNode, mode int) {
+	n := len(nodes)
 
+	for i := 0; i < n/2; i++ {
+
+		p := i
+		l := 2*i + 1
+		r := l + 1
+
+		if l < n {
+			ln := nodes[l]
+			pn := nodes[p]
+			if violatesHeap(pn, ln, mode) {
+				temp := nodes[p]
+				nodes[p] = ln
+				nodes[l] = temp
+			}
+		}
+
+		if r < n {
+			rn := nodes[r]
+			pn := nodes[p]
+			if violatesHeap(pn, rn, mode) {
+				temp := nodes[p]
+				nodes[i] = rn
+				nodes[r] = temp
+			}
+		}
+	}
+}
+
+func (h *Heap) BuildHeap() {
+	l := len(h.Nodes)
+	for i := l/2 - 1; i >= 0; i-- {
+		sinkDown(h.Nodes[i:], h.Mode)
+	}
 }
 
 func (h *Heap) EnQueue(n HeapNode) {
 	h.Nodes = append(h.Nodes, n)
-	h.reHeapifyUp()
+	floatUp(h.Nodes, h.Mode)
 }
 
 func (h *Heap) DeQueue() HeapNode {
@@ -99,15 +137,16 @@ func (h *Heap) DeQueue() HeapNode {
 		return nil
 	}
 
+	/* Swap the Last element with the first element */
 	n = h.Nodes[0]
-	h.Nodes = h.Nodes[1:]
-	return n
-}
+	fmt.Printf("Length of Nodes %d\n", len(h.Nodes))
 
-func (h *Heap) PeekAt() (n HeapNode) {
-	if len(h.Nodes) == 0 {
-		return
-	}
-	n = h.Nodes[0]
-	return
+	h.Nodes[0] = h.Nodes[len(h.Nodes)-1]
+	h.Nodes = h.Nodes[:len(h.Nodes)-1]
+
+	/* Now sink it down to the bottom */
+	sinkDown(h.Nodes, h.Mode)
+	fmt.Printf("New Length of Nodes %d\n", len(h.Nodes))
+
+	return n
 }

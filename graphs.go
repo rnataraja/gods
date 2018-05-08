@@ -5,7 +5,7 @@ func NewGraph(directed bool, dCost int) *Graph {
 	g := new(Graph)
 	g.EdgeHeap = make(map[string]*Heap)
 	g.EdgeMap = make(map[string]map[string]*GraphEdge)
-	g.Vertices = make(map[string]*GraphVertex)
+	g.Vertices = make(map[string]GraphVertex)
 	g.Directed = directed
 	g.DCost = dCost
 	return g
@@ -25,13 +25,13 @@ func (g *Graph) DupGraph() *Graph {
 	return gDup
 }
 
-func (g *Graph) AddVertex(v *GraphVertex) *GraphError {
-	n := (*v).GetVertexName()
+func (g *Graph) AddVertex(v GraphVertex) *GraphError {
+	n := (v).GetVertexName()
 	if n == "" {
 		return nil
 	}
 
-	_, ok := g.Vertices[(*v).GetVertexName()]
+	_, ok := g.Vertices[v.GetVertexName()]
 	if ok {
 		return &GraphError{Code: DUP_REQUEST, Str: "Duplicate Vertex Name"}
 	}
@@ -45,7 +45,7 @@ func (g *Graph) AddVertex(v *GraphVertex) *GraphError {
 func (g *Graph) addEdgeToGraph(ge *GraphEdge) *GraphError {
 
 	/* Enqueue the edge to heap  */
-	nm := (*ge.vfrom).GetVertexName()
+	nm := ge.vfrom.GetVertexName()
 	h, ok := g.EdgeHeap[nm]
 	if !ok {
 		h = NewHeap(MIN_HEAP, nil)
@@ -59,15 +59,15 @@ func (g *Graph) addEdgeToGraph(ge *GraphEdge) *GraphError {
 		panic("Something really bad, Cannot find Vertex in Map")
 		return &GraphError{Code: DUP_REQUEST, Str: "Duplicate Vertex Name"}
 	}
-	es[(*ge.vto).GetVertexName()] = ge
+	es[ge.vto.GetVertexName()] = ge
 	g.EdgeMap[nm] = es
 	return nil
 }
 
-func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeCostFn) *GraphError {
+func (g *Graph) AddEdge(vf GraphVertex, vt GraphVertex, cost int, costfn EdgeCostFn) *GraphError {
 
-	nf := (*vf).GetVertexName()
-	nt := (*vt).GetVertexName()
+	nf := vf.GetVertexName()
+	nt := vt.GetVertexName()
 
 	_, ok := g.Vertices[nf]
 	if !ok {
@@ -114,9 +114,9 @@ func (g *Graph) AddEdge(vf *GraphVertex, vt *GraphVertex, cost int, costfn EdgeC
 	return nil
 }
 
-func (g *Graph) DeleteEdge(vf *GraphVertex, vt *GraphVertex) *GraphError {
-	nf := (*vf).GetVertexName()
-	nt := (*vt).GetVertexName()
+func (g *Graph) DeleteEdge(vf GraphVertex, vt GraphVertex) *GraphError {
+	nf := vf.GetVertexName()
+	nt := vt.GetVertexName()
 
 	_, ok := g.Vertices[nf]
 	if !ok {
