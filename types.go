@@ -16,6 +16,7 @@ const (
  */
 type HeapNode interface {
 	GetHeapNodeCost() int
+	Serialize() string
 }
 
 type Heap struct {
@@ -65,6 +66,10 @@ func (ge *GraphEdge) GetHeapNodeCost() int {
 	} else {
 		return ge.Cost
 	}
+}
+
+func (ge *GraphEdge) Serialize() string {
+	return ge.vfrom.GetVertexName() + "--->" + ge.vto.GetVertexName()
 }
 
 type Graph struct {

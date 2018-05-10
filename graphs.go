@@ -1,5 +1,9 @@
 package gods
 
+import (
+	"fmt"
+)
+
 func NewGraph(directed bool, dCost int) *Graph {
 
 	g := new(Graph)
@@ -9,6 +13,17 @@ func NewGraph(directed bool, dCost int) *Graph {
 	g.Directed = directed
 	g.DCost = dCost
 	return g
+}
+
+func (g *Graph) SerializeGraph() string {
+	str := fmt.Sprintf("Vertex List: ")
+	for _, v := range g.Vertices {
+		str = str + fmt.Sprintf("\v %s \n", v.GetVertexName())
+		for _, e := range g.EdgeMap[v.GetVertexName()] {
+			str = str + fmt.Sprintf("\v \v --> %s @ %d\n", e.vto.GetVertexName(), e.Cost)
+		}
+	}
+	return str
 }
 
 func (g *Graph) DupGraph() *Graph {
@@ -26,7 +41,7 @@ func (g *Graph) DupGraph() *Graph {
 }
 
 func (g *Graph) AddVertex(v GraphVertex) *GraphError {
-	n := (v).GetVertexName()
+	n := v.GetVertexName()
 	if n == "" {
 		return nil
 	}

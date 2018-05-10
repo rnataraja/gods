@@ -46,9 +46,9 @@ func (h *Heap) PeekAt() (n HeapNode) {
 /* Check violation based on mode of the heap */
 func violatesHeap(pn HeapNode, cn HeapNode, mode int) bool {
 	if mode == MAX_HEAP {
-		return (pn.GetHeapNodeCost() < cn.GetHeapNodeCost())
+		return (pn.GetHeapNodeCost() > cn.GetHeapNodeCost())
 	}
-	return (pn.GetHeapNodeCost() > cn.GetHeapNodeCost())
+	return (pn.GetHeapNodeCost() < cn.GetHeapNodeCost())
 }
 
 /* How do we efficiently pull up */
@@ -65,9 +65,8 @@ func floatUp(nodes []HeapNode, mode int) {
 			ln := nodes[l]
 			pn := nodes[p]
 			if violatesHeap(pn, ln, mode) {
-				temp := nodes[p]
 				nodes[p] = ln
-				nodes[l] = temp
+				nodes[l] = pn
 			}
 		}
 
@@ -75,9 +74,8 @@ func floatUp(nodes []HeapNode, mode int) {
 			rn := nodes[r]
 			pn := nodes[p]
 			if violatesHeap(pn, rn, mode) {
-				temp := nodes[p]
-				nodes[i] = rn
-				nodes[r] = temp
+				nodes[p] = rn
+				nodes[r] = pn
 			}
 		}
 	}
@@ -100,9 +98,8 @@ func sinkDown(nodes []HeapNode, mode int) {
 			ln := nodes[l]
 			pn := nodes[p]
 			if violatesHeap(pn, ln, mode) {
-				temp := nodes[p]
 				nodes[p] = ln
-				nodes[l] = temp
+				nodes[l] = pn
 			}
 		}
 
@@ -110,9 +107,8 @@ func sinkDown(nodes []HeapNode, mode int) {
 			rn := nodes[r]
 			pn := nodes[p]
 			if violatesHeap(pn, rn, mode) {
-				temp := nodes[p]
-				nodes[i] = rn
-				nodes[r] = temp
+				nodes[p] = rn
+				nodes[r] = pn
 			}
 		}
 	}
@@ -128,6 +124,14 @@ func (h *Heap) BuildHeap() {
 func (h *Heap) EnQueue(n HeapNode) {
 	h.Nodes = append(h.Nodes, n)
 	floatUp(h.Nodes, h.Mode)
+}
+
+func (h *Heap) PrintHeap() {
+	fmt.Printf("Heap is ")
+	for _, v := range h.Nodes {
+		fmt.Printf("%s(%d)", v.Serialize(), v.GetHeapNodeCost())
+	}
+	fmt.Printf("\n")
 }
 
 func (h *Heap) DeQueue() HeapNode {

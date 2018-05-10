@@ -1,0 +1,14 @@
+Graph:  One
+{A,B,C,D}
+A : { B 7 , C 1 }
+B : { C 1, D 3 }
+C : { D 8, B 1 }
+
+Graph: two
+{A,B,C,D,E,F,G}
+A : {B 7,C 1,D 4}
+B : {C 1,D 3}
+C : {D 8,B 1}
+D : {E 2}
+E : {F 6,G 9}
+F : {G 1}

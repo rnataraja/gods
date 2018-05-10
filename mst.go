@@ -11,11 +11,23 @@ type VertexMstNode struct {
 	cost   int
 }
 
-type GraphMst []*VertexMstNode
-
-func (v VertexMstNode) GetHeapNodeCost() int {
+func (v *VertexMstNode) GetHeapNodeCost() int {
 	return v.cost
 }
+
+func (v VertexMstNode) Serialize() string {
+	return v.v.GetVertexName()
+}
+
+func (v VertexMstNode) GetParent() GraphVertex {
+	return v.parent
+}
+
+func (v VertexMstNode) GetVertex() GraphVertex {
+	return v.v
+}
+
+type GraphMst []*VertexMstNode
 
 func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap) {
 
@@ -24,7 +36,12 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap) {
 
 		var cost int
 
-		vn, ok := n.(VertexMstNode)
+		vn, ok := n.(*VertexMstNode)
+		if !ok {
+			fmt.Printf("Unable to Type Assert\n")
+			return WALK_FAIL
+		}
+		fmt.Printf("Heap Travers Vertex %s\n", vn.v.GetVertexName())
 		edg, ok := vne[vn.v.GetVertexName()]
 		if !ok {
 			cost = refg.DCost
@@ -48,7 +65,6 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 
 	heap := NewHeap(MAX_HEAP, nil)
 
-	first := true
 	for _, v := range g.Vertices {
 		var hn VertexMstNode
 
@@ -61,24 +77,26 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 			return nil
 		}
 
-		if first {
+		if fromV.GetVertexName() == v.GetVertexName() {
 			/* We just always pick the first node as the root  */
-			hn = VertexMstNode{v: v, cost: math.MinInt32, parent: nil}
-			first = false
+			hn = VertexMstNode{v: v, cost: 0, parent: nil}
 		} else {
 			hn = VertexMstNode{v: v, cost: math.MaxInt32, parent: nil}
 		}
-		heap.EnQueue(hn)
-		fmt.Printf("%s \n", heap)
+		heap.EnQueue(&hn)
 	}
+
+	heap.PrintHeap()
 
 	/* We have a heap and we start dequeqing and updating cost of all the
 	 * vertices left in the heap
 	 */
 	for n := heap.DeQueue(); n != nil; n = heap.DeQueue() {
-		vert, _ := n.(VertexMstNode)
-		path = append(path, &vert)
+		vert, _ := n.(*VertexMstNode)
+		path = append(path, vert)
 		updateVertexCost(g, vert.v, heap)
+		heap.PrintHeap()
+
 	}
 
 	return path
