@@ -1,8 +1,12 @@
 package gods
 
 import (
+	"bufio"
 	"fmt"
 	"math/rand"
+	"os"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -18,11 +22,89 @@ type testVertex struct {
 	name string
 }
 
-func (v testVertex) GetVertexName() string {
+type testGraph struct {
+	graph *Graph
+	verts map[string]*testVertex
+}
+
+var tGraphs map[string]testGraph
+var loadedGraphs map[string]*Graph
+
+func (v *testVertex) GetVertexName() string {
 	return v.name
 }
 
-func readGraphData() {
+func loadGraphs() map[string]*Graph {
+	file, err := os.Open("test_data/graph.dat")
+	if err != nil {
+		fmt.Printf("Failed to Read Graph Data file")
+		return nil
+	}
+
+	scanner := bufio.NewScanner(file)
+	if scanner == nil {
+		fmt.Printf("Failed to create scanner")
+		return nil
+	}
+
+	tGraphs = make(map[string]testGraph)
+	graphs := make(map[string]*Graph)
+	var name string
+	state := "newgraph"
+	for scanner.Scan() {
+		line := scanner.Text()
+		if line == "" {
+			state = "newgraph"
+			name = ""
+			continue
+		}
+		switch state {
+		case "newgraph":
+			if !strings.Contains(line, "Graph") {
+				fmt.Printf("Bad Line %s during newgraph state\n", line)
+				return graphs
+			}
+			name = strings.Split(line, ":")[1]
+			tGraphs[name] = testGraph{graph: NewGraph(false, 32767)}
+			fmt.Printf("New Graph Name is %s\n", name)
+			state = "vertices"
+		case "vertices":
+			verts = strings.Split(line, ",")
+			tg := tGraphs[name]
+			graph := tg.graph
+			tverts := make(map[string]*testVertex, len(verts))
+			for _, v := range verts {
+				vert := new(testVertex)
+				vert.name = v
+				tverts[v] = vert
+				graph.AddVertex(&testVertex{name: v})
+			}
+			tg.verts = tverts
+			tGraphs[name] = tg
+			state = "edges"
+		case "edges":
+			eline := strings.Split(line, ":")
+			v := eline[0]
+			elist := strings.Split(eline[1], ",")
+			tg := tGraphs[name]
+			vf, ok := tg.verts[v]
+			if !ok {
+				fmt.Printf("From Vertex %s not found in vertices\n", v)
+				return graphs
+			}
+			for _, v := range elist {
+				einfo := strings.Split(v, " ")
+				vt, ok := tg.verts[einfo[0]]
+				if !ok {
+					fmt.Printf("To Vertex %s not found in vertices\n", v)
+					return graphs
+				}
+				cost, _ := strconv.ParseInt(einfo[1], 10, 32)
+				tg.graph.AddEdge(vf, vt, int(cost), nil)
+			}
+		}
+	}
+	return graphs
 
 }
 
@@ -110,7 +192,7 @@ func TestAbcdefGraph(t *testing.T) {
 
 	fmt.Printf("Graph is %s", g.SerializeGraph())
 
-	tree := g.MinimumSpanningTree(*testVerts[0])
+	tree := g.MinimumSpanningTree(testVerts[0])
 	if tree == nil {
 		fmt.Printf("Failed to obtain spanning tree\n")
 	} else {
@@ -157,7 +239,7 @@ func TestAbcdGraph(t *testing.T) {
 
 	fmt.Printf("Graph is %s", g.SerializeGraph())
 
-	tree := g.MinimumSpanningTree(*testVerts[0])
+	tree := g.MinimumSpanningTree(testVerts[0])
 	if tree == nil {
 		fmt.Printf("Failed to obtain spanning tree\n")
 	} else {
@@ -171,5 +253,11 @@ func TestAbcdGraph(t *testing.T) {
 			}
 		}
 	}
+}
 
+func TestMain(m *testing.M) {
+	loadedGraphs := loadGraphs()
+	if loadedGraphs == nil {
+		fmt.Printf("Failed to Load Graphs")
+	}
 }
