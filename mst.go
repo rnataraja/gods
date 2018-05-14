@@ -86,7 +86,7 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 		heap.EnQueue(&hn)
 	}
 
-	heap.PrintHeap()
+	//heap.PrintHeap()
 
 	/* We have a heap and we start dequeqing and updating cost of all the
 	 * vertices left in the heap
