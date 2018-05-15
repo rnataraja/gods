@@ -150,7 +150,6 @@ func (h *Heap) DeQueue() HeapNode {
 
 	/* Now sink it down to the bottom */
 	sinkDown(h.Nodes, h.Mode)
-	fmt.Printf("New Length of Nodes %d\n", len(h.Nodes))
 
 	return n
 }

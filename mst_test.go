@@ -56,6 +56,8 @@ func loadGraphs() error {
 			state = "newgraph"
 			name = ""
 			continue
+		} else if strings.IndexAny(line, "#") == 0 {
+			continue
 		}
 		switch state {
 		case "newgraph":
@@ -110,12 +112,11 @@ func TestMstLoadedGraphs(t *testing.T) {
 	fmt.Println("Performing MST test for Loaded Graphs")
 
 	for k, tg := range tGraphs {
-		fmt.Printf("MST for Graph %s", k)
+		fmt.Printf("MST for Graph %s\n", k)
 		tree := tg.graph.MinimumSpanningTree(tg.verts["A"])
 		if tree == nil {
 			fmt.Printf("Failed to obtain spanning tree\n")
 		} else {
-			fmt.Println(tree)
 			for _, v := range tree {
 				fmt.Printf("Node is %s ", v.GetVertex().GetVertexName())
 				if v.GetParent() != nil {
@@ -179,7 +180,7 @@ func test1Random() {
 	}
 }
 
-func TestAbcdefGraph(t *testing.T) {
+func testAbcdefGraph() {
 	var testVerts []*testVertex
 	g := NewGraph(false, 2048)
 	fmt.Printf("Created New Graph %v\n", g)
@@ -199,9 +200,7 @@ func TestAbcdefGraph(t *testing.T) {
 
 	for _, v := range testVerts {
 		g.AddVertex(v)
-		fmt.Printf("Graph is %s", g.SerializeGraph())
 	}
-	fmt.Printf("Graph is %s", g.SerializeGraph())
 
 	g.AddEdge(testVerts[0], testVerts[1], 7, nil)
 	g.AddEdge(testVerts[0], testVerts[2], 2, nil)
@@ -209,13 +208,11 @@ func TestAbcdefGraph(t *testing.T) {
 	g.AddEdge(testVerts[1], testVerts[3], 8, nil)
 	g.AddEdge(testVerts[2], testVerts[3], 3, nil)
 
-	fmt.Printf("Graph is %s", g.SerializeGraph())
-
 	tree := g.MinimumSpanningTree(testVerts[0])
 	if tree == nil {
 		fmt.Printf("Failed to obtain spanning tree\n")
 	} else {
-		fmt.Println(tree)
+		fmt.Println("Spanning Tree for Graph ABCDEFG")
 		for _, v := range tree {
 			fmt.Printf("Node is %s ", v.GetVertex().GetVertexName())
 			if v.GetParent() != nil {

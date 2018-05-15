@@ -41,7 +41,6 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap) {
 			fmt.Printf("Unable to Type Assert\n")
 			return WALK_FAIL
 		}
-		fmt.Printf("Heap Travers Vertex %s\n", vn.v.GetVertexName())
 		edg, ok := vne[vn.v.GetVertexName()]
 		if !ok {
 			cost = refg.DCost
