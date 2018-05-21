@@ -240,11 +240,6 @@ func TestAbcdGraph(t *testing.T) {
 	testVerts[1].name = "B"
 	testVerts[2].name = "C"
 	testVerts[3].name = "D"
-	for _, v := range testVerts {
-		g.AddVertex(v)
-		fmt.Printf("Graph is %s", g.SerializeGraph())
-
-	}
 	fmt.Printf("Graph is %s", g.SerializeGraph())
 
 	g.AddEdge(testVerts[0], testVerts[1], 7, nil)

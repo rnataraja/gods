@@ -168,7 +168,3 @@ func (g *Graph) FindHamiltonCycle() []*GraphVertex {
 
 	return nil
 }
-
-func (g *Graph) GetMst() {
-
-}

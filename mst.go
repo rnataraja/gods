@@ -1,7 +1,6 @@
 package gods
 
 import (
-	"fmt"
 	"math"
 )
 
@@ -38,7 +37,6 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap) {
 
 		vn, ok := n.(*VertexMstNode)
 		if !ok {
-			fmt.Printf("Unable to Type Assert\n")
 			return WALK_FAIL
 		}
 		edg, ok := vne[vn.v.GetVertexName()]
@@ -69,7 +67,6 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 
 		vne, _ := g.EdgeMap[v.GetVertexName()]
 		if len(vne) == 0 {
-			fmt.Printf("This vert has no edges\n")
 			/* If any vertex is disconnected, then a spanning tree is not
 			 * possible for this graph.
 			 */
@@ -85,8 +82,6 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 		heap.EnQueue(&hn)
 	}
 
-	//heap.PrintHeap()
-
 	/* We have a heap and we start dequeqing and updating cost of all the
 	 * vertices left in the heap
 	 */
@@ -94,8 +89,6 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 		vert, _ := n.(*VertexMstNode)
 		path = append(path, vert)
 		updateVertexCost(g, vert.v, heap)
-		heap.PrintHeap()
-
 	}
 
 	return path
