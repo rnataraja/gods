@@ -1,17 +1,15 @@
 package gods
 
-import "fmt"
-
 const (
 	DynamicQueue = 1
 	FixedQueue   = 2
 )
 
 type Queue interface {
-	enqueue(interface{}) bool
-	dequeue() interface{}
-	peek() interface{}
-	length() int
+	Enqueue(interface{}) bool
+	Dequeue() interface{}
+	Peek() interface{}
+	Length() int
 }
 
 type fixedQ struct {
@@ -30,7 +28,7 @@ func NewFixedQueue(maxLen int) Queue {
 	return q
 }
 
-func (fq *fixedQ) enqueue(data interface{}) bool {
+func (fq *fixedQ) Enqueue(data interface{}) bool {
 
 	if fq.qlen == fq.maxLen {
 		return false
@@ -42,7 +40,7 @@ func (fq *fixedQ) enqueue(data interface{}) bool {
 	return true
 }
 
-func (fq *fixedQ) dequeue() (data interface{}) {
+func (fq *fixedQ) Dequeue() (data interface{}) {
 
 	if fq.qlen == 0 {
 		return nil
@@ -58,11 +56,11 @@ func (fq *fixedQ) dequeue() (data interface{}) {
 	return
 }
 
-func (fq *fixedQ) length() int {
-	return fq.maxLen
+func (fq *fixedQ) Length() int {
+	return fq.qlen
 }
 
-func (fq *fixedQ) peek() interface{} {
+func (fq *fixedQ) Peek() interface{} {
 	if fq.qlen > 0 {
 		return fq.members[fq.front]
 	}
@@ -85,7 +83,7 @@ func NewDynamicQueue() Queue {
 	return q
 }
 
-func (dq *dynamicQ) enqueue(data interface{}) bool {
+func (dq *dynamicQ) Enqueue(data interface{}) bool {
 	var dqn *dynamicQNode
 
 	dqn = new(dynamicQNode)
@@ -103,7 +101,7 @@ func (dq *dynamicQ) enqueue(data interface{}) bool {
 	return true
 }
 
-func (dq *dynamicQ) dequeue() interface{} {
+func (dq *dynamicQ) Dequeue() interface{} {
 
 	if dq.front != nil {
 		dqn := dq.front
@@ -113,18 +111,16 @@ func (dq *dynamicQ) dequeue() interface{} {
 		}
 		dq.qlen--
 		return dqn.data
-	} else {
-		panic(fmt.Sprintf("Dequeuing from an empty Q, Current Q Length %d", dq.qlen))
 	}
 
 	return nil
 }
 
-func (dq *dynamicQ) length() int {
+func (dq *dynamicQ) Length() int {
 	return dq.qlen
 }
 
-func (dq *dynamicQ) peek() interface{} {
+func (dq *dynamicQ) Peek() interface{} {
 	if dq.front != nil {
 		return dq.front.data
 	}
