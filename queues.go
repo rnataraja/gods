@@ -1,10 +1,5 @@
 package gods
 
-const (
-	DynamicQueue = 1
-	FixedQueue   = 2
-)
-
 type Queue interface {
 	Enqueue(interface{}) bool
 	Dequeue() interface{}
