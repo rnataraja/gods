@@ -35,6 +35,13 @@ func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
 	return WALK_FINISH
 }
 
+func (h *Heap) IsEmpty() bool {
+	if len(h.Nodes) == 0 {
+		return true
+	}
+	return false
+}
+
 func (h *Heap) PeekAt() (n HeapNode) {
 	if len(h.Nodes) == 0 {
 		return
@@ -57,59 +64,63 @@ func floatUp(nodes []HeapNode, mode int) {
 	n := len(nodes)
 
 	for i := n / 2; i >= 0; i-- {
-		p := i
+
+		b := i
+		bn := nodes[b]
 		l := 2*i + 1
 		r := l + 1
 
 		if l < n {
 			ln := nodes[l]
-			pn := nodes[p]
-			if violatesHeap(pn, ln, mode) {
-				nodes[p] = ln
-				nodes[l] = pn
+			if violatesHeap(bn, ln, mode) {
+				bn = ln
+				b = l
 			}
 		}
 
 		if r < n {
 			rn := nodes[r]
-			pn := nodes[p]
-			if violatesHeap(pn, rn, mode) {
-				nodes[p] = rn
-				nodes[r] = pn
+			if violatesHeap(bn, rn, mode) {
+				b = r
 			}
 		}
+		t := nodes[i]
+		nodes[i] = nodes[b]
+		nodes[b] = t
 	}
 }
 
-/* Scope of improvement of run time here, we potentially have to run
- * only along the path of changes. Instead of this current loop
- * that runs through all of them.
- */
 func sinkDown(nodes []HeapNode, mode int) {
 	n := len(nodes)
 
-	for i := 0; i < n/2; i++ {
+	for i := 0; i < n/2; {
 
-		p := i
+		b := i
+		bn := nodes[b]
 		l := 2*i + 1
 		r := l + 1
 
 		if l < n {
 			ln := nodes[l]
-			pn := nodes[p]
-			if violatesHeap(pn, ln, mode) {
-				nodes[p] = ln
-				nodes[l] = pn
+			if violatesHeap(bn, ln, mode) {
+				bn = ln
+				b = l
 			}
 		}
 
 		if r < n {
 			rn := nodes[r]
-			pn := nodes[p]
-			if violatesHeap(pn, rn, mode) {
-				nodes[p] = rn
-				nodes[r] = pn
+			if violatesHeap(bn, rn, mode) {
+				b = r
 			}
+		}
+		if b == i {
+			i++
+		} else {
+			t := nodes[i]
+			nodes[i] = nodes[b]
+			nodes[b] = t
+			i = b
 		}
 	}
 }

@@ -5,9 +5,10 @@ import (
 )
 
 type VertexMstNode struct {
-	v      GraphVertex
-	parent GraphVertex
-	cost   int
+	v       GraphVertex
+	parent  GraphVertex
+	visited bool
+	cost    int
 }
 
 func (v *VertexMstNode) GetHeapNodeCost() int {
@@ -28,10 +29,26 @@ func (v VertexMstNode) GetVertex() GraphVertex {
 
 type GraphMst []*VertexMstNode
 
-func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap) {
+/* We are updating the Heap for cost based on the edges iconnected by vert, Vertices
+ * to be updated are in the Heap heap
+ */
+func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap, useDCost bool) bool {
 
+	var updated bool
+	var disconnected bool
+
+	if heap.IsEmpty() {
+		return true
+	}
+
+	/* Get the map that has all the edges from this vertex */
 	vne, _ := refg.EdgeMap[vert.GetVertexName()]
-	heap.HeapTraverse(false, func(n HeapNode) int {
+
+	/* Assume we are disconnected */
+	disconnected = true
+
+	/* Traverse through the Heap of vertices for which the cost needs to be updated */
+	wres := heap.HeapTraverse(false, func(n HeapNode) int {
 
 		var cost int
 
@@ -39,26 +56,54 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap) {
 		if !ok {
 			return WALK_FAIL
 		}
+
+		/* This edge in the heap is reachable via some othe vertex, so we have something to
+		 * pick. Graph is not disconnected yet.C
+		 */
+		if vn.visited {
+			disconnected = false
+		}
+
 		edg, ok := vne[vn.v.GetVertexName()]
 		if !ok {
+			/* There is no edge to this vertex from the Source vertex, if Disconnected Cost
+			 * can be used update use the DCost. If not lets look at the next vertex in the heap
+			 */
 			cost = refg.DCost
+			if !useDCost {
+				return WALK_FORWARD
+			}
 		} else {
+			/* We have a connection, Lets get the cost and see if we can use this new cost */
 			if edg.CostFn != nil {
 				cost = edg.CostFn(vert, vn.v)
 			} else {
 				cost = edg.Cost
 			}
 		}
+		vn.visited = true
+		disconnected = false
 		if cost < vn.cost {
 			vn.cost = cost
 			vn.parent = vert
-			heap.BuildHeap()
 		}
 		return WALK_FORWARD
 	})
+
+	if wres == WALK_FAIL {
+		return false
+	}
+	if disconnected {
+		return false
+	}
+
+	if updated {
+		heap.BuildHeap()
+	}
+	return true
 }
 
-func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
+func (g *Graph) MinimumSpanningTree(fromV GraphVertex, useDCost bool) (path GraphMst) {
 
 	heap := NewHeap(MAX_HEAP, nil)
 
@@ -75,7 +120,7 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 
 		if fromV.GetVertexName() == v.GetVertexName() {
 			/* We just always pick the first node as the root  */
-			hn = VertexMstNode{v: v, cost: 0, parent: nil}
+			hn = VertexMstNode{v: v, cost: 0, parent: nil, visited: true}
 		} else {
 			hn = VertexMstNode{v: v, cost: math.MaxInt32, parent: nil}
 		}
@@ -88,7 +133,9 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex) (path GraphMst) {
 	for n := heap.DeQueue(); n != nil; n = heap.DeQueue() {
 		vert, _ := n.(*VertexMstNode)
 		path = append(path, vert)
-		updateVertexCost(g, vert.v, heap)
+		if !updateVertexCost(g, vert.v, heap, useDCost) {
+			return nil
+		}
 	}
 
 	return path
