@@ -57,7 +57,7 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap, useDCost bool) 
 			return WALK_FAIL
 		}
 
-		/* This edge in the heap is reachable via some othe vertex, so we have something to
+		/* This edge in the heap is reachable via some other vertex, so we have something to
 		 * pick. Graph is not disconnected yet.C
 		 */
 		if vn.visited {
@@ -86,6 +86,7 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap, useDCost bool) 
 		if cost < vn.cost {
 			vn.cost = cost
 			vn.parent = vert
+			updated = true
 		}
 		return WALK_FORWARD
 	})
