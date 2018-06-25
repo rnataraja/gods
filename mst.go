@@ -29,10 +29,11 @@ func (v VertexMstNode) GetVertex() GraphVertex {
 
 type GraphMst []*VertexMstNode
 
-/* We are updating the Heap for cost based on the edges iconnected by vert, Vertices
+/* We are updating the Heap for cost based on the edges connected by refV, Vertices
  * to be updated are in the Heap heap
+ * O(v) + O(HeapRebuild)
  */
-func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap, useDCost bool) bool {
+func updateVertexCost(refg *Graph, refV GraphVertex, heap *Heap, useDCost bool) bool {
 
 	var updated bool
 	var disconnected bool
@@ -42,7 +43,7 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap, useDCost bool) 
 	}
 
 	/* Get the map that has all the edges from this vertex */
-	vne, _ := refg.EdgeMap[vert.GetVertexName()]
+	vne, _ := refg.EdgeMap[refV.GetVertexName()]
 
 	/* Assume we are disconnected */
 	disconnected = true
@@ -57,10 +58,11 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap, useDCost bool) 
 			return WALK_FAIL
 		}
 
-		/* This edge in the heap is reachable via some other vertex, so we have something to
-		 * pick. Graph is not disconnected yet.C
-		 */
+
 		if vn.visited {
+			/* This edge in the heap is reachable via some other vertex, so we have something to
+		 	 * pick. Graph is not disconnected yet.C
+		 	 */
 			disconnected = false
 		}
 
@@ -76,16 +78,21 @@ func updateVertexCost(refg *Graph, vert GraphVertex, heap *Heap, useDCost bool) 
 		} else {
 			/* We have a connection, Lets get the cost and see if we can use this new cost */
 			if edg.CostFn != nil {
-				cost = edg.CostFn(vert, vn.v)
+				cost = edg.CostFn(refV, vn.v)
 			} else {
 				cost = edg.Cost
 			}
 		}
+
+		/* We have a new visited vertex, so this graph is not disconnected yet */
 		vn.visited = true
 		disconnected = false
 		if cost < vn.cost {
+			/* We have a new Cost, update the cost for this vertex and ensure that the heap rebuild happens
+			 * at the end.
+			 */
 			vn.cost = cost
-			vn.parent = vert
+			vn.parent = refV
 			updated = true
 		}
 		return WALK_FORWARD
@@ -130,6 +137,7 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex, useDCost bool) (path Grap
 
 	/* We have a heap and we start dequeqing and updating cost of all the
 	 * vertices left in the heap
+	 * O(v) * (O(v) + O(BuildHeap)
 	 */
 	for n := heap.DeQueue(); n != nil; n = heap.DeQueue() {
 		vert, _ := n.(*VertexMstNode)

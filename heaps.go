@@ -4,10 +4,15 @@ import (
 	"fmt"
 )
 
+const (
+       minParallelBuildHeight = 10
+       minParallelTreeCount = 10000
+)
+
 func NewHeap(mode int, nodes []HeapNode) *Heap {
 	h := new(Heap)
 	h.Mode = mode
-	if h.Nodes == nil {
+	if nodes == nil {
 		h.Nodes = make([]HeapNode, 0)
 	} else {
 		h.Nodes = nodes
@@ -103,24 +108,108 @@ func sinkDown(nodes []HeapNode, mode int) {
 		if l < n {
 			ln := nodes[l]
 			if violatesHeap(bn, ln, mode) {
-				bn = ln
 				b = l
 			}
-		}
-
+		} 
 		if r < n {
 			rn := nodes[r]
 			if violatesHeap(bn, rn, mode) {
 				b = r
 			}
+		} 
+
+		if l >= n && r >= n {
+			/* We are down to last level */
+			return
 		}
-		if b == i {
-			i++
-		} else {
-			t := nodes[i]
-			nodes[i] = nodes[b]
-			nodes[b] = t
-			i = b
+
+		if i == b {
+			return
+		}
+
+		t := nodes[i]
+		nodes[i] = nodes[b]
+		nodes[b] = t
+	}
+}
+
+func logN(n uint) uint {
+	if n == 0 {
+		panic("Logarithmic of zero is undefined")
+	}
+	l := -1
+	for n != 0 {
+		l++
+		n = n >> 1
+	}
+	return uint(l)
+}
+
+func (h * Heap) BuildHeapParallel() {
+
+	var level int
+
+	n := len(h.Nodes)
+	height := logN(uint(n))
+	if height < minParallelBuildHeight {
+		h.BuildHeap()
+		return
+	}
+
+	/* We start building up from level (n - 1) ane each level runs 
+	 *                       (n)
+	 *                      /   \
+	 *                     .......
+	 *                  
+	 *
+	 */
+	for i := height; i > 0 ; i-- {
+		level++
+		ntrees := 1 << (i - 1)
+
+		/* If its not worth it at trying to run parallel, just run sequential */
+		if (level < minParallelBuildHeight) {
+			/* At level n there are 2^n nodes and start at (2^n - 1) index on the heap 
+			 * If number of trees at that level are grater than minimum parallal count
+			 * Run them parallely
+			 */
+			if ntrees > minParallelTreeCount {
+				finishChan := make(chan bool)
+				for j := 0; j < ntrees; j = j + minParallelTreeCount { 
+					go func(start, end, mode int) {
+						//fmt.Printf("Running Paralel from %d to %d\n", start, end)
+						for k := start; k < end; k++ {
+							sinkDown(h.Nodes[k:], h.Mode)
+						}
+						finishChan <- true
+					}(j + ntrees - 1, j + ntrees - 1 + minParallelTreeCount, h.Mode)
+				}
+				for j := 0; j < ntrees; j = j + minParallelTreeCount { 
+					<-finishChan
+					//fmt.Printf("Finished running parallel\n")
+				}
+			} else {
+				for j := 0; j < ntrees; j++ {
+					s := j + ntrees - 1
+					if s < n {
+						sinkDown(h.Nodes[s:], h.Mode)
+					}
+				}
+			}
+			continue
+		}
+
+		//fmt.Printf("Building Parallely at height %d\n", i)
+		finishChan := make(chan bool)
+		for j := 0; j < ntrees; j++ {
+			s := j + ntrees - 1
+			go func(nodes []HeapNode, mode int) {
+				sinkDown(nodes, mode)
+				finishChan <- true
+			}(h.Nodes[s:], h.Mode)
+		}
+		for j := 0; j < ntrees; j++ {
+			<-finishChan
 		}
 	}
 }
