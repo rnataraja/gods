@@ -9,6 +9,7 @@ const (
 	WALK_FINISH  = 0
 	WALK_FAIL    = -1
 	WALK_STOP    = 2
+	WALK_PURGE   = 3
 )
 
 /* Dont think there is a better way to set cost and automatically reHeapify
