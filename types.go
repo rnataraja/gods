@@ -80,3 +80,33 @@ type Graph struct {
 	EdgeHeap map[string]*Heap                 // A heap of all edges froma a particvular vertex,
 	EdgeMap  map[string]map[string]*GraphEdge // A Map of all Edges for each Vertex
 }
+
+type Queue interface {
+	Enqueue(interface{}) bool
+	Dequeue() interface{}
+	Peek() interface{}
+	Length() int
+}
+
+type Stack interface {
+	Push(interface{}) bool
+	Pop() interface{}
+	Peek() interface{}
+	Length() int
+}
+
+const (
+	AvlTreeType      = 1
+	BstTreetype      = 2
+	RedBlackTreetype = 3
+)
+
+type TreeNodeData interface {
+	GetTreeNodeCost() int
+}
+
+type Tree struct {
+	root     *treeBranch
+	treeType int
+	count    int
+}

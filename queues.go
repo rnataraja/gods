@@ -1,12 +1,5 @@
 package gods
 
-type Queue interface {
-	Enqueue(interface{}) bool
-	Dequeue() interface{}
-	Peek() interface{}
-	Length() int
-}
-
 type fixedQ struct {
 	front   int
 	back    int

@@ -1,12 +1,5 @@
 package gods
 
-type Stack interface {
-	Push(interface{}) bool
-	Pop() interface{}
-	Peek() interface{}
-	Length() int
-}
-
 type fixedStack struct {
 	top     int
 	maxLen  int
