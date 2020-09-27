@@ -81,19 +81,6 @@ type Graph struct {
 	EdgeMap  map[string]map[string]*GraphEdge // A Map of all Edges for each Vertex
 }
 
-type Queue interface {
-	Enqueue(interface{}) bool
-	Dequeue() interface{}
-	Peek() interface{}
-	Length() int
-}
-
-type Stack interface {
-	Push(interface{}) bool
-	Pop() interface{}
-	Peek() interface{}
-	Length() int
-}
 
 const (
 	AvlTreeType      = 1

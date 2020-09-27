@@ -11,7 +11,7 @@ func TestFixedStack(t *testing.T) {
 
 	fmt.Printf("Now Testing Fixed Stacks\n")
 
-	s := NewFixedStack(5)
+	s := NewStack(5)
 
 	for k, v := range a {
 		m := v
@@ -42,7 +42,7 @@ func TestDynamicStack(t *testing.T) {
 
 	fmt.Printf("Now Testing Dynanic Stacks\n")
 
-	s := NewDynamicStack()
+	s := NewStack(-1)
 
 	for _, v := range a {
 		s.Push(v)
