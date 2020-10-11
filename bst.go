@@ -76,6 +76,8 @@ func (t *Tree) bstDelete(in TreeNodeData) {
 func (t *Tree) bstInsert(in TreeNodeData) {
 	var tn *bstNode
 	newn := new(bstNode)
+	newn.left = nil
+	newn.right = nil
 	newn.data = in
 
 	if t.root != nil {
