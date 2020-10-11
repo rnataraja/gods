@@ -106,7 +106,7 @@ func (l *skyline) GetHeapNodeCost() int {
 	return l.height
 }
 func (l *skyline) Serialize() string {
-	return fmt.Sprintf("{ %s %s %v}", l.point, l.height, l.start)
+	return fmt.Sprintf("{ %d %d %v}", l.point, l.height, l.start)
 }
 
 func TestHeapSkyline(t *testing.T) {

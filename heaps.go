@@ -4,10 +4,34 @@ import (
 	"fmt"
 )
 
+
+
+/* Heap Types */
 const (
+	MIN_HEAP = 1
+	MAX_HEAP = 2
+
 	minParallelBuildHeight = 10
 	minParallelTreeCount   = 10000
+
 )
+
+/* Dont think there is a better way to set cost and automatically reHeapify
+ * This method avoids another copy of cost value, which helps in reducing descrepancy
+ */
+type HeapNode interface {
+	GetHeapNodeCost() int
+	Serialize() string
+}
+
+type Heap struct {
+	Nodes []HeapNode
+	Mode  int
+	lock  bool // If the Heap is locked, it will not auto re-heap
+}
+
+type HeapWalkCallBack func(HeapNode) int
+
 
 func NewHeap(mode int, nodes []HeapNode) *Heap {
 	h := new(Heap)
@@ -20,7 +44,12 @@ func NewHeap(mode int, nodes []HeapNode) *Heap {
 	return h
 }
 
-func (h *Heap) HeapTraverseModify(inorder bool, callBack HeapWalkCallBack) int {
+
+func (h Heap) LockHeap() {
+	h.lock = true
+}
+
+func (h Heap) HeapTraverseModify(inorder bool, callBack HeapWalkCallBack) int {
 	needRebuild := false
 	nodes := make([]HeapNode, 0)
 	if !inorder {
@@ -51,7 +80,7 @@ func (h *Heap) HeapTraverseModify(inorder bool, callBack HeapWalkCallBack) int {
 	return WALK_FINISH
 }
 
-func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
+func (h Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
 	if !inorder {
 		for _, v := range h.Nodes {
 			c := callBack(v)
@@ -73,14 +102,14 @@ func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
 	return WALK_FINISH
 }
 
-func (h *Heap) IsEmpty() bool {
+func (h Heap) IsEmpty() bool {
 	if len(h.Nodes) == 0 {
 		return true
 	}
 	return false
 }
 
-func (h *Heap) PeekAt() (n HeapNode) {
+func (h Heap) PeekAt() (n HeapNode) {
 	if len(h.Nodes) == 0 {
 		return
 	}
@@ -171,7 +200,7 @@ func logN(n uint) uint {
 	return uint(l)
 }
 
-func (h *Heap) BuildHeapParallel() {
+func (h Heap) BuildHeapParallel() {
 
 	var level int
 
@@ -240,19 +269,21 @@ func (h *Heap) BuildHeapParallel() {
 	}
 }
 
-func (h *Heap) BuildHeap() {
+func (h Heap) BuildHeap() {
 	l := len(h.Nodes)
 	for i := l/2 - 1; i >= 0; i-- {
 		sinkDown(h.Nodes[i:], h.Mode)
 	}
 }
 
-func (h *Heap) EnQueue(n HeapNode) {
+func (h Heap) EnQueue(n HeapNode) {
 	h.Nodes = append(h.Nodes, n)
-	floatUp(h.Nodes, h.Mode)
+	if (!h.lock) {
+		floatUp(h.Nodes, h.Mode)
+	}
 }
 
-func (h *Heap) PrintHeap() {
+func (h Heap) PrintHeap() {
 	fmt.Printf("Heap is ")
 	for _, v := range h.Nodes {
 		fmt.Printf("%s(%d)", v.Serialize(), v.GetHeapNodeCost())
@@ -260,8 +291,12 @@ func (h *Heap) PrintHeap() {
 	fmt.Printf("\n")
 }
 
-func (h *Heap) DeQueue() HeapNode {
+func (h Heap) DeQueue() HeapNode {
 	var n HeapNode
+
+	if h.lock {
+		return nil
+	}
 
 	if len(h.Nodes) == 0 {
 		return nil
