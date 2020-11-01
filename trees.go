@@ -1,9 +1,5 @@
 package gods
 
-import (
-  "fmt"
-)
-
 const (
 	BstTreetype      = 1
 	AvlTreeType      = 2
@@ -39,7 +35,6 @@ func NewTree(treeType int) *Tree {
 	return t
 }
 
-
 func (t *Tree) Insert(tn TreeNodeData) {
 	switch t.treeType {
 	case BstTreetype:
@@ -60,33 +55,39 @@ func (t *Tree) Delete(tn TreeNodeData) {
 	}
 }
 
+func (t *Tree) Count() int {
+	return t.count
+}
+
 
 func (t *Tree) InorderTraverse(walker TreeWalkerCallBack) {
 	 inorderTraverseHelper(t.root, walker)
 }
 
 func inorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
-	if n == nil {
-		return
-	}
-	var nn treeNode	
+
 	switch n.(type) {
 	case *bstNode:
-		nn = n.(*bstNode).left
+		if n.(*bstNode) == nil {
+			return
+		}
 	}
-    inorderTraverseHelper(nn, walker)
+
+	switch n.(type) {
+	case *bstNode:
+	    inorderTraverseHelper(n.(*bstNode).left, walker)
+	}
+    
     switch n.(type) {
 	case *bstNode:
 		walker(n.(*bstNode).data)
 	}
+
 	switch n.(type) {
 	case *bstNode:
-		nn = n.(*bstNode).left
+	    inorderTraverseHelper(n.(*bstNode).right, walker)
 	}
-    inorderTraverseHelper(nn, walker)
 }
-
-
 
 
 func (t *Tree) PreorderTraverse(walker TreeWalkerCallBack) {
@@ -101,23 +102,53 @@ func preorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
 			return
 		}
 	}
-	fmt.Printf("This is not nil %v\n", n)
 
-
-    switch n.(type) {
+	switch n.(type) {
 	case *bstNode:
 		walker(n.(*bstNode).data)
 	}
-	var nn treeNode	
-	switch n.(type) {
-	case *bstNode:
-		nn = n.(*bstNode).left
-	}
-    preorderTraverseHelper(nn, walker)
 
 	switch n.(type) {
 	case *bstNode:
-		nn = n.(*bstNode).left
+	    preorderTraverseHelper(n.(*bstNode).left, walker)
 	}
-    preorderTraverseHelper(nn, walker)
+    
+    
+
+	switch n.(type) {
+	case *bstNode:
+	    preorderTraverseHelper(n.(*bstNode).right, walker)
+	}
+}
+
+
+
+func (t *Tree) PostorderTraverse(walker TreeWalkerCallBack) {
+	 postorderTraverseHelper(t.root, walker)
+}
+
+func postorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
+
+	switch n.(type) {
+	case *bstNode:
+		if n.(*bstNode) == nil {
+			return
+		}
+	}
+
+	switch n.(type) {
+	case *bstNode:
+	    postorderTraverseHelper(n.(*bstNode).left, walker)
+	}
+
+	switch n.(type) {
+	case *bstNode:
+	    postorderTraverseHelper(n.(*bstNode).right, walker)
+	}
+
+	switch n.(type) {
+	case *bstNode:
+		walker(n.(*bstNode).data)
+	}
+
 }
