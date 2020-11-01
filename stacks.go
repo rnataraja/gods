@@ -1,5 +1,21 @@
 package gods
 
+type Stack interface {
+	Pop() interface{}
+	Push(interface{}) bool 
+	Peek() interface{}
+	Length() int
+}
+
+func NewStack(maxLen int) Stack {
+	if maxLen > 0 {
+		return newFixedStack(maxLen)
+	} else {
+		return NewDynamicStack()
+	}
+}
+
+
 type fixedStack struct {
 	top     int
 	maxLen  int
@@ -7,15 +23,15 @@ type fixedStack struct {
 }
 
 /* Implementing Static Stacks from here */
-func NewFixedStack(maxLen int) *fixedStack {
-	fs := new(fixedStack)
+func newFixedStack(maxLen int) Stack {
+	fs := fixedStack{}
 	fs.top = -1
 	fs.members = make([]interface{}, maxLen, maxLen)
 	fs.maxLen = maxLen
 	return fs
 }
 
-func (st *fixedStack) Push(data interface{}) bool {
+func (st fixedStack) Push(data interface{}) bool {
 	if (st.top + 1) == st.maxLen {
 		return false
 	}
@@ -24,7 +40,7 @@ func (st *fixedStack) Push(data interface{}) bool {
 	return true
 }
 
-func (st *fixedStack) Pop() interface{} {
+func (st fixedStack) Pop() interface{} {
 	if st.top < 0 {
 		return nil
 	}
@@ -33,14 +49,14 @@ func (st *fixedStack) Pop() interface{} {
 	return d
 }
 
-func (st *fixedStack) Peek() interface{} {
+func (st fixedStack) Peek() interface{} {
 	if st.top < 0 {
 		return nil
 	}
 	return st.members[st.top]
 }
 
-func (st *fixedStack) Length() int {
+func (st fixedStack) Length() int {
 	return st.top + 1
 }
 
@@ -55,12 +71,12 @@ type dynamicStack struct {
 	slen int
 }
 
-func NewDynamicStack() *dynamicStack {
-	ds := new(dynamicStack)
+func NewDynamicStack() Stack {
+	ds := dynamicStack{}
 	return ds
 }
 
-func (st *dynamicStack) Push(data interface{}) bool {
+func (st dynamicStack) Push(data interface{}) bool {
 	d := new(dynamicStackNode)
 	d.next = st.top
 	d.member = data
@@ -68,7 +84,7 @@ func (st *dynamicStack) Push(data interface{}) bool {
 	return true
 }
 
-func (st *dynamicStack) Pop() interface{} {
+func (st dynamicStack) Pop() interface{} {
 	if st.top != nil {
 		d := st.top
 		st.top = st.top.next
@@ -77,13 +93,13 @@ func (st *dynamicStack) Pop() interface{} {
 	return nil
 }
 
-func (st *dynamicStack) Peek() interface{} {
+func (st dynamicStack) Peek() interface{} {
 	if st.top != nil {
 		return st.top.member
 	}
 	return nil
 }
 
-func (st *dynamicStack) Length() int {
+func (st dynamicStack) Length() int {
 	return st.slen
 }

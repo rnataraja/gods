@@ -1,11 +1,27 @@
 package gods
 
+
+type Queue interface {
+	Enqueue(interface{}) bool
+	Dequeue() interface{}
+	Peek() interface{}
+	Length() int
+}
+
 type fixedQ struct {
 	front   int
 	back    int
 	qlen    int
 	maxLen  int
 	members []interface{}
+}
+
+func NewQueue(maxLen int) Queue {
+	if maxLen > 0 {
+		return NewFixedQueue(maxLen)
+	} else {
+		return NewDynamicQueue()
+	}
 }
 
 func NewFixedQueue(maxLen int) Queue {
@@ -16,7 +32,7 @@ func NewFixedQueue(maxLen int) Queue {
 	return q
 }
 
-func (fq *fixedQ) Enqueue(data interface{}) bool {
+func (fq fixedQ) Enqueue(data interface{}) bool {
 
 	if fq.qlen == fq.maxLen {
 		return false
@@ -28,7 +44,7 @@ func (fq *fixedQ) Enqueue(data interface{}) bool {
 	return true
 }
 
-func (fq *fixedQ) Dequeue() (data interface{}) {
+func (fq fixedQ) Dequeue() (data interface{}) {
 
 	if fq.qlen == 0 {
 		return nil
@@ -44,11 +60,11 @@ func (fq *fixedQ) Dequeue() (data interface{}) {
 	return
 }
 
-func (fq *fixedQ) Length() int {
+func (fq fixedQ) Length() int {
 	return fq.qlen
 }
 
-func (fq *fixedQ) Peek() interface{} {
+func (fq fixedQ) Peek() interface{} {
 	if fq.qlen > 0 {
 		return fq.members[fq.front]
 	}
@@ -71,7 +87,7 @@ func NewDynamicQueue() Queue {
 	return q
 }
 
-func (dq *dynamicQ) Enqueue(data interface{}) bool {
+func (dq dynamicQ) Enqueue(data interface{}) bool {
 	var dqn *dynamicQNode
 
 	dqn = new(dynamicQNode)
@@ -89,7 +105,7 @@ func (dq *dynamicQ) Enqueue(data interface{}) bool {
 	return true
 }
 
-func (dq *dynamicQ) Dequeue() interface{} {
+func (dq dynamicQ) Dequeue() interface{} {
 
 	if dq.front != nil {
 		dqn := dq.front
@@ -104,11 +120,11 @@ func (dq *dynamicQ) Dequeue() interface{} {
 	return nil
 }
 
-func (dq *dynamicQ) Length() int {
+func (dq dynamicQ) Length() int {
 	return dq.qlen
 }
 
-func (dq *dynamicQ) Peek() interface{} {
+func (dq dynamicQ) Peek() interface{} {
 	if dq.front != nil {
 		return dq.front.data
 	}

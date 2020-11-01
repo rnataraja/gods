@@ -11,7 +11,7 @@ func TestFixedQueue(t *testing.T) {
 
 	fmt.Printf("Now Testing Fixed Queues\n")
 
-	q := NewFixedQueue(5)
+	q := NewQueue(5)
 
 	for _, v := range a {
 		q.Enqueue(v)
@@ -33,7 +33,7 @@ func TestFixedQueue(t *testing.T) {
 func TestDynamicQueue(t *testing.T) {
 
 	fmt.Printf("Now Testing Dynamic Queues\n")
-	q := NewDynamicQueue()
+	q := NewQueue(-1)
 
 	a := []int{1, 2, 3, 4, 5, 6, 7}
 
