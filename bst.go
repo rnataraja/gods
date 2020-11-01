@@ -95,7 +95,7 @@ func (t *Tree) bstInsert(in TreeNodeData) {
 	}
 	for tn != nil {
 		if tn.data.GetTreeNodeCost() == in.GetTreeNodeCost() {
-			panic(errors.New("Duplicate Node addition"))
+			panic(errors.New("Duplicate Key"))
 			return
 		}
 

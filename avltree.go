@@ -1,6 +1,17 @@
 /********************************* AVL TREE FUNCTIONS *********************************/
 package gods
 
+import (
+	"fmt"
+)
+
+const (
+	zerobal     int8 = 0
+	onebal      int8 = 1
+	minusonebal int8 = -1
+	twobal      int8 = 2
+	minustwobal int8 = -2
+)
 
 type avlNode struct {
 	balance int8
@@ -14,52 +25,119 @@ func (n avlNode) treeNodeType() string {
 }
 
 /* Right Right Rotation
-       (10)                   (5)0
 
-    (5)     (*)    ==>   (1)1       (10)0
+		        a(2)                        b
+		       / \                        /   \
+		   (1)b   g                      c     a
+		     / \           ===>         / \   / \
+ (0, 1, -1) c    f                     d   e f   g
+   		   / \
+		  d   e
 
-  (1)  (r)            (p)0       (r)0    (*)0
-
-(p)
 */
-func (t *Tree) rightRotate(pivot *avlNode) *avlNode {
-	newchild := pivot.left
-	temp := newchild.right
-	newchild.right = pivot
-	pivot.left = temp
-	newchild.right.balance = 0
-	newchild.left.balance = 0
-	newchild.balance = 0
-	return newchild
+func rightRotate(pivot *avlNode) *avlNode {
+
+	var a, b, c, f, g *avlNode
+
+	a = pivot
+	b = a.left
+	c = b.left
+
+	f = b.right
+	g = a.right
+
+	b.left = c
+	b.right = a
+
+	a.left = f
+	a.right = g
+
+	if c == nil {
+		b.balance = minusonebal
+		a.balance = 0
+		return b
+	}
+
+	if c.balance == zerobal && a.balance == zerobal {
+		b.balance = zerobal
+	}
+
+	if c.balance != zerobal && a.balance != zerobal {
+		b.balance = zerobal
+	}
+
+	if c.balance == zerobal && a.balance != zerobal {
+		b.balance = minusonebal
+	}
+
+	if c.balance != zerobal && a.balance == zerobal {
+		b.balance = onebal
+	}
+
+	return b
 }
 
 /* left left Rotation
-      (1)                             (5)0
+		        a(2)                        b
+		       / \                        /   \
+		      g   b(1)                   a     c
+		         /  \       ===>        / \   / \
+                f   c(0, 1, -1)        g  f  d   e
+   		           / \
+		          d   e
 
-   (*)     (5)          ==>      (1)1        (10)0
 
-         (l)    (10)          (*)    (l)0  (p)0
-
-               (p)
 */
-func (t Tree) leftRotate(pivot *avlNode) *avlNode {
-	newchild := pivot.right
-	temp := newchild.left
-	newchild.left = pivot
-	pivot.right = temp
-	newchild.left.balance = 0
-	newchild.right.balance = 0
-	newchild.balance = 0
-	return newchild
+func leftRotate(pivot *avlNode) *avlNode {
+
+	var a, b, c, f, g *avlNode
+
+	a = pivot
+	b = a.right
+	c = b.right
+
+	f = b.left
+
+	g = a.left
+
+	b.left = a
+	b.right = c
+
+	a.left = g
+	a.right = f
+
+	if c == nil {
+		b.balance = onebal
+		a.balance = 0
+		return b
+	}
+
+	if c.balance == zerobal && a.balance == zerobal {
+		b.balance = zerobal
+	}
+
+	if c.balance != zerobal && a.balance != zerobal {
+		b.balance = zerobal
+	}
+
+	if c.balance == zerobal && a.balance != zerobal {
+		b.balance = minusonebal
+	}
+
+	if c.balance != zerobal && a.balance == zerobal {
+		b.balance = onebal
+	}
+
+	return b
 }
 
-func (t Tree) avlTreeBalance(parent, pivot *avlNode) {
-	var newchild *avlNode
+func avlTreeBalance(pivot *avlNode) *avlNode {
+	fmt.Printf("Balancing AVL Tree\n")
 	switch pivot.balance {
 	case 2:
 		switch pivot.left.balance {
 		case 1:
-			newchild = t.rightRotate(pivot)
+			return rightRotate(pivot)
 		case -1:
 
 			/* Left Right Rotation
@@ -71,89 +149,91 @@ func (t Tree) avlTreeBalance(parent, pivot *avlNode) {
 
 			                (l)
 			*/
-			newchild = t.leftRotate(pivot.left)
-			pivot.left = newchild
-			newchild = t.rightRotate(pivot)
+			pivot.left = leftRotate(pivot.left)
+			return rightRotate(pivot)
 		}
 	case -2:
 		switch pivot.right.balance {
 		case -1:
-			newchild = t.leftRotate(pivot)
+			return leftRotate(pivot)
 		case 1:
-			newchild = t.rightRotate(pivot.right)
-			pivot.right = newchild
-			newchild = t.leftRotate(pivot)
+			pivot.right = rightRotate(pivot.right)
+			return leftRotate(pivot)
 		}
 	}
-	if parent.right == pivot {
-		parent.right = newchild
-	} else {
-		parent.left.balance = 0
-	}
-	pivot.left = nil
-	pivot.right = nil
+	panic("Internal Balancing error")
+	return nil
 }
 
-func (t Tree) avlInsertHelper(root, newn *avlNode) bool {
+func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 
 	if newn.data.GetTreeNodeCost() == root.data.GetTreeNodeCost() {
-		return false
+		panic("Duplicate Key")
+		return false, nil
 	}
 
 	if newn.data.GetTreeNodeCost() < root.data.GetTreeNodeCost() {
 		if root.left != nil {
-			if t.avlInsertHelper(root.left, newn) {
-				if root.left.balance != 0 {
-					t.avlTreeBalance(root, root.left)
+			b, r := avlInsertHelper(root.left, newn)
+			if b {
+				root.balance++
+			} else {
+				if r != nil {
+					root.left = r
+				} else {
+					return false, nil
 				}
-				return true
 			}
 		} else {
 			root.left = newn
-			root.balance++
-			switch root.balance {
-			case 0:
-				return true
-			case 1:
-				return false
-			case 2:
-				return true
-			}
 		}
-	}
-	if root.right != nil {
-		if t.avlInsertHelper(root.right, newn) {
-			if root.right.balance != 0 {
-				t.avlTreeBalance(root, root.right)
-			}
-			return true
-		}
+
+		root.balance++
 	} else {
-		root.right = newn
-		root.balance--
-		switch root.balance {
-		case 0:
-			return true
-		case -1:
-			return false
-		case -2:
-			return true
+		if root.right != nil {
+			b, r := avlInsertHelper(root.right, newn)
+			if b {
+				root.balance++
+			} else {
+				if r != nil {
+					root.right = r
+				} else {
+					return false, nil
+				}
+			}
+		} else {
+			root.right = newn
 		}
+		root.balance--
 	}
 
-	return false
+	switch root.balance {
+	case zerobal:
+		return false, nil
+	case twobal, minustwobal:
+		newroot := avlTreeBalance(root)
+		return false, newroot
+	case onebal, minusonebal:
+		return true, nil
+	}
+
+	/* we cant get here */
+	return false, nil
 }
 
-func (t Tree) avlInsert(in TreeNodeData) {
+func (t *Tree) avlInsert(in TreeNodeData) {
 
-	newn := avlNode{}
+	newn := new(avlNode)
 	newn.data = in
 
 	if t.root == nil {
 		t.root = newn
 		return
 	}
-	t.avlInsertHelper(&newn, &newn)
+	_, r := avlInsertHelper(t.root.(*avlNode), newn)
+	if r != nil {
+		t.root = r
+	}
 }
 
 func avlTreeDelete(in TreeNodeData) {
