@@ -123,18 +123,91 @@ func TestBstInsertPostorder(t *testing.T) {
 	}
 }
 
-func TestAvlInsert(t *testing.T) {
+func testAvlWithData(td []int64) {
 
-	r := rand.New(rand.NewSource(time.Now().Unix()))
-	tr = nil
-	mtns = nil
-	tr = NewTree(AvlTreeType)
-	for i := 0; i < 8; i++ {
+	var c int64
+
+	c = math.MinInt64
+
+	for i := 0; i < len(td); i++ {
 		n := new(mytreenode)
-		n.cost = r.Int63()
+		n.cost = td[i]
+		fmt.Printf("Insert %d\n", n.cost)
 		tr.Insert(n)
 	}
 
 	walkcount = 0
 	tr.InorderTraverse(testWalker)
+	for _, v := range mtns {
+		if c > v.cost {
+			panic("Bad Order in the traversal")
+		}
+		c = v.cost
+	}
+}
+
+func TestAvlInsertLx(t *testing.T) {
+
+	fmt.Printf("Test TestAvlInsertLx\n")
+	var testdata []int64
+	testdata = []int64{4, 6, 8}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+}
+
+func TestAvlInsertRx(t *testing.T) {
+	fmt.Printf("Test TestAvlInsertRx\n")
+
+	var testdata []int64
+	testdata = []int64{8, 6, 4}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+}
+
+func TestAvlInsertLRx(t *testing.T) {
+
+	fmt.Printf("Test TestAvlInsertLRx\n")
+
+	var testdata []int64
+	testdata = []int64{8, 4, 6}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+}
+
+func TestAvlInsertRLx(t *testing.T) {
+
+	fmt.Printf("Test TestAvlInsertRLx\n")
+
+	var testdata []int64
+	//	testdata = []int64{17, 35, 70, 60, 80, 65, 67, 12, 82, 4, 3, 44, 9, 7, 55, 23, 13, 43, 37, 46, 31, 15, 91, 61, 18, 5,
+	//		47, 32, 76, 68, 81, 100, 98, 120, 110, 101, 165, 135, 170, 155}
+
+	testdata = []int64{616, 644, 374, 269, 450, 765, 583, 161, 172, 564, 553, 239, 455, 348}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+}
+
+func TestAvlInsertRandom(t *testing.T) {
+
+	fmt.Printf("Test TestAvlInsertRandom\n")
+
+	var testdata []int64
+	r := rand.New(rand.NewSource(time.Now().Unix()))
+	tr = NewTree(BstTreetype)
+	for i := 0; i < 16; i++ {
+		testdata = append(testdata, r.Int63())
+	}
+
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
 }
