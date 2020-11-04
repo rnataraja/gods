@@ -1,9 +1,5 @@
 package gods
 
-import (
-	"fmt"
-)
-
 const (
 	BstTreetype      = 1
 	AvlTreeType      = 2
@@ -76,8 +72,6 @@ func inorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
 	case *avlNode:
 		if n.(*avlNode) == nil {
 			return
-		} else {
-			fmt.Printf("Balance is %d\n", n.(*avlNode).balance)
 		}
 	}
 
@@ -158,10 +152,7 @@ func postorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
 	case *avlNode:
 		if n.(*avlNode) == nil {
 			return
-		} else {
-			fmt.Printf("Balance is %d\n", n.(*avlNode).balance)
 		}
-
 	}
 
 	switch n.(type) {

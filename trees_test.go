@@ -24,7 +24,7 @@ func testWalker(n TreeNodeData) int {
 	walkcount++
 	mtn := n.(*mytreenode)
 	mtns = append(mtns, mtn)
-	fmt.Printf("Node %d\n", mtn.cost)
+	//fmt.Printf("Node %d\n", mtn.cost)
 	return WALK_FORWARD
 }
 
@@ -132,7 +132,6 @@ func testAvlWithData(td []int64) {
 	for i := 0; i < len(td); i++ {
 		n := new(mytreenode)
 		n.cost = td[i]
-		fmt.Printf("Insert %d\n", n.cost)
 		tr.Insert(n)
 	}
 
@@ -185,9 +184,6 @@ func TestAvlInsertRLx(t *testing.T) {
 	fmt.Printf("Test TestAvlInsertRLx\n")
 
 	var testdata []int64
-	//	testdata = []int64{17, 35, 70, 60, 80, 65, 67, 12, 82, 4, 3, 44, 9, 7, 55, 23, 13, 43, 37, 46, 31, 15, 91, 61, 18, 5,
-	//		47, 32, 76, 68, 81, 100, 98, 120, 110, 101, 165, 135, 170, 155}
-
 	testdata = []int64{616, 644, 374, 269, 450, 765, 583, 161, 172, 564, 553, 239, 455, 348}
 	tr = nil
 	mtns = nil
@@ -202,7 +198,7 @@ func TestAvlInsertRandom(t *testing.T) {
 	var testdata []int64
 	r := rand.New(rand.NewSource(time.Now().Unix()))
 	tr = NewTree(BstTreetype)
-	for i := 0; i < 16; i++ {
+	for i := 0; i < 4096*1024; i++ {
 		testdata = append(testdata, r.Int63())
 	}
 

@@ -1,10 +1,6 @@
 /********************************* AVL TREE FUNCTIONS *********************************/
 package gods
 
-import (
-	"fmt"
-)
-
 const (
 	zerobal     int8 = 0
 	onebal      int8 = 1
@@ -37,8 +33,6 @@ func (n avlNode) treeNodeType() string {
 */
 func rightRotate(pivot *avlNode) *avlNode {
 
-	fmt.Printf("RR Tree\n")
-
 	var a, b, c, f, g *avlNode
 
 	a = pivot
@@ -60,32 +54,8 @@ func rightRotate(pivot *avlNode) *avlNode {
 		return b
 	}
 
-	/* Re assign balance of a */
-	if f == nil && g == nil {
-		a.balance = 0
-	} else if f != nil {
-		a.balance = onebal
-	} else if g != nil {
-		a.balance = minusonebal
-	} else {
-		a.balance = zerobal
-	}
-
-	if c.balance == zerobal && a.balance == zerobal {
-		b.balance = zerobal
-	}
-
-	if c.balance != zerobal && a.balance != zerobal {
-		b.balance = zerobal
-	}
-
-	if c.balance == zerobal && a.balance != zerobal {
-		b.balance = minusonebal
-	}
-
-	if c.balance != zerobal && a.balance == zerobal {
-		b.balance = onebal
-	}
+	inheritBalance(a)
+	inheritBalance(b)
 
 	return b
 }
@@ -102,7 +72,6 @@ func rightRotate(pivot *avlNode) *avlNode {
 
 */
 func leftRotate(pivot *avlNode) *avlNode {
-	fmt.Printf("LL Balance\n")
 
 	var a, b, c, f, g *avlNode
 
@@ -126,33 +95,8 @@ func leftRotate(pivot *avlNode) *avlNode {
 		return b
 	}
 
-	/* Re assign balance of a */
-	if f == nil && g == nil {
-		a.balance = 0
-	} else if f != nil {
-		a.balance = onebal
-	} else if g != nil {
-		a.balance = minusonebal
-	} else {
-		a.balance = zerobal
-	}
-
-	if c.balance == zerobal && a.balance == zerobal {
-		b.balance = zerobal
-	}
-
-	if c.balance != zerobal && a.balance != zerobal {
-		b.balance = zerobal
-	}
-
-	if c.balance == zerobal && a.balance != zerobal {
-		b.balance = minusonebal
-	}
-
-	if c.balance != zerobal && a.balance == zerobal {
-		b.balance = onebal
-	}
-
+	inheritBalance(a)
+	inheritBalance(b)
 	return b
 }
 
@@ -169,8 +113,6 @@ func leftRotate(pivot *avlNode) *avlNode {
 
 func leftRightRotate(pivot *avlNode) *avlNode {
 
-	fmt.Printf("LR Balance\n")
-
 	var a, b, c, d, e *avlNode
 
 	a = pivot
@@ -185,43 +127,9 @@ func leftRightRotate(pivot *avlNode) *avlNode {
 	a.left = e
 	b.right = d
 
-	/* Re assign balance of b */
-	if b.left == nil && b.right == nil {
-		b.balance = 0
-	} else if b.left != nil {
-		b.balance = onebal
-	} else if b.right != nil {
-		b.balance = minusonebal
-	} else {
-		b.balance = zerobal
-	}
-
-	/* Re assign balance of a */
-	if a.right == nil && a.left == nil {
-		b.balance = 0
-	} else if a.left != nil {
-		b.balance = onebal
-	} else if a.right != nil {
-		b.balance = minusonebal
-	} else {
-		b.balance = zerobal
-	}
-
-	if b.balance == zerobal && a.balance == zerobal {
-		b.balance = zerobal
-	}
-
-	if b.balance != zerobal && a.balance != zerobal {
-		b.balance = zerobal
-	}
-
-	if b.balance == zerobal && a.balance != zerobal {
-		b.balance = minusonebal
-	}
-
-	if b.balance != zerobal && a.balance == zerobal {
-		b.balance = onebal
-	}
+	inheritBalance(a)
+	inheritBalance(b)
+	inheritBalance(c)
 
 	return c
 }
@@ -239,8 +147,6 @@ func leftRightRotate(pivot *avlNode) *avlNode {
 
 func rightLeftRotate(pivot *avlNode) *avlNode {
 
-	fmt.Printf("RL Balance\n")
-
 	var a, b, c, d, e *avlNode
 
 	a = pivot
@@ -253,48 +159,26 @@ func rightLeftRotate(pivot *avlNode) *avlNode {
 	c.left = a
 
 	a.right = d
-
 	b.left = e
 
-	/* Re assign balance of b */
-	if b.left == nil && b.right == nil {
-		b.balance = 0
-	} else if b.left != nil {
-		b.balance = onebal
-	} else if b.right != nil {
-		b.balance = minusonebal
-	} else {
-		b.balance = zerobal
-	}
-
-	/* Re assign balance of a */
-	if a.right == nil && a.left == nil {
-		b.balance = 0
-	} else if a.left != nil {
-		b.balance = onebal
-	} else if a.right != nil {
-		b.balance = minusonebal
-	} else {
-		b.balance = zerobal
-	}
-
-	if b.balance == zerobal && a.balance == zerobal {
-		b.balance = zerobal
-	}
-
-	if b.balance != zerobal && a.balance != zerobal {
-		b.balance = zerobal
-	}
-
-	if b.balance == zerobal && a.balance != zerobal {
-		b.balance = minusonebal
-	}
-
-	if b.balance != zerobal && a.balance == zerobal {
-		b.balance = onebal
-	}
+	inheritBalance(a)
+	inheritBalance(b)
+	inheritBalance(c)
 
 	return c
+}
+
+func inheritBalance(p *avlNode) {
+
+	p.balance = zerobal
+	/* Re assign balance of a */
+	if p.right != nil && p.left != nil {
+		p.balance = (p.left.balance + p.right.balance) % twobal
+	} else if p.left != nil && p.left.balance != zerobal {
+		p.balance = onebal
+	} else if p.right != nil && p.right.balance != 0 {
+		p.balance = minusonebal
+	}
 }
 
 func avlTreeBalance(pivot *avlNode) *avlNode {
@@ -314,7 +198,6 @@ func avlTreeBalance(pivot *avlNode) *avlNode {
 			return rightLeftRotate(pivot)
 		}
 	}
-	panic("Internal Balancing error")
 	return nil
 }
 
@@ -330,7 +213,6 @@ func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 			b, r := avlInsertHelper(root.left, newn)
 			if b {
 				root.balance++
-				fmt.Printf("Bal %d\n", root.balance)
 			} else {
 				if r != nil {
 					root.left = r
@@ -341,7 +223,6 @@ func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 		} else {
 			root.left = newn
 			root.balance++
-			fmt.Printf("Bal %d\n", root.balance)
 		}
 
 	} else {
@@ -349,7 +230,6 @@ func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 			b, r := avlInsertHelper(root.right, newn)
 			if b {
 				root.balance--
-				fmt.Printf("Bal %d\n", root.balance)
 			} else {
 				if r != nil {
 					root.right = r
@@ -360,7 +240,6 @@ func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 		} else {
 			root.right = newn
 			root.balance--
-			fmt.Printf("Bal %d\n", root.balance)
 		}
 	}
 
