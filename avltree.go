@@ -332,8 +332,6 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 		return
 	}
 
-	fmt.Printf("Stack is %v\n", stk.Length())
-
 	switch tn.balance {
 	case zerobal, onebal:
 		/* Left heavy, so replace with predecessor */
@@ -357,11 +355,14 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 		t.root = nil
 		return
 	}
+	fmt.Printf("Needs work\n")
 
 	for e := stk.Pop(); nil != e.(*avlNode); e = stk.Pop() {
 		st := e.(*avlNode)
 		if st.right == prevst {
+			fmt.Printf("Right Subtree . ")
 			if prevst == victim {
+				fmt.Printf("Victim %v ", victim.right)
 				st.right = victim.right
 			}
 			if newroot != nil {
@@ -370,7 +371,9 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 			st.balance++
 		}
 		if st.left == prevst {
+			fmt.Printf("Left Subtree . ")
 			if prevst == victim {
+				fmt.Printf("Victim")
 				st.left = victim.left
 			}
 			if newroot != nil {
@@ -382,6 +385,7 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 
 		switch st.balance {
 		case minusonebal, onebal:
+			fmt.Printf("No further climb\n")
 			/* This is a deletion and not an addition, so we do not need to worry about the transitions
 			 * of balance from 0 -> -1 or 0 -> +1
 			 * The parents height has balance has not chaged

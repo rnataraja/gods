@@ -192,7 +192,7 @@ func TestAvlInsertRLx(t *testing.T) {
 	testAvlWithData(testdata)
 }
 
-func TestAvlDelete(t *testing.T) {
+func TestAvlDeleteS1(t *testing.T) {
 
 	var testdata []int64
 	testdata = []int64{8, 4, 6}
@@ -205,7 +205,67 @@ func TestAvlDelete(t *testing.T) {
 		fmt.Printf("%d\n", v.cost)
 	}
 	tr.Delete(&mytreenode{cost: 8})
+	mtns = nil
+	tr.InorderTraverse(testWalker)
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
+}
 
+func TestAvlDeleteS2(t *testing.T) {
+
+	var testdata []int64
+	testdata = []int64{8, 4, 6}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
+	tr.Delete(&mytreenode{cost: 4})
+	mtns = nil
+	tr.InorderTraverse(testWalker)
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
+}
+
+func TestAvlDeleteS3(t *testing.T) {
+
+	var testdata []int64
+	testdata = []int64{8, 4, 6, 2}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
+	tr.Delete(&mytreenode{cost: 2})
+	mtns = nil
+	tr.InorderTraverse(testWalker)
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
+}
+
+func TestAvlDeleteS4(t *testing.T) {
+
+	var testdata []int64
+	testdata = []int64{8, 4, 6, 10}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
+	tr.Delete(&mytreenode{cost: 10})
+	mtns = nil
 	tr.InorderTraverse(testWalker)
 	for _, v := range mtns {
 		fmt.Printf("%d\n", v.cost)
