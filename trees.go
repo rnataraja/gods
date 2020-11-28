@@ -49,7 +49,7 @@ func (t *Tree) Delete(tn TreeNodeData) {
 	case BstTreetype:
 		t.bstDelete(tn)
 	case AvlTreeType:
-		//t.avlTreeDelete(tn)
+		t.avlDelete(tn)
 	case RedBlackTreetype:
 	}
 }

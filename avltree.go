@@ -1,6 +1,10 @@
 /********************************* AVL TREE FUNCTIONS *********************************/
 package gods
 
+import (
+	"fmt"
+)
+
 const (
 	zerobal     int8 = 0
 	onebal      int8 = 1
@@ -318,6 +322,7 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 			tn = tn.right
 			continue
 		} else if tn.data.GetTreeNodeCost() == in.GetTreeNodeCost() {
+			fmt.Printf("Found the node\n")
 			break
 		}
 	}
@@ -326,6 +331,8 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 		/* Cannot find the node, so return */
 		return
 	}
+
+	fmt.Printf("Stack is %v\n", stk.Length())
 
 	switch tn.balance {
 	case zerobal, onebal:
@@ -341,6 +348,7 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 		/* There is no victim meaning, this is a leaf node */
 		victim = tn
 	}
+	fmt.Printf("Victim cost is %d\n", victim.data.GetTreeNodeCost())
 	/* Pop away the last node */
 	prevst := stk.Pop()
 

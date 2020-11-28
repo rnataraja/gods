@@ -177,6 +177,7 @@ func TestAvlInsertLRx(t *testing.T) {
 	mtns = nil
 	tr = NewTree(AvlTreeType)
 	testAvlWithData(testdata)
+
 }
 
 func TestAvlInsertRLx(t *testing.T) {
@@ -200,7 +201,15 @@ func TestAvlDelete(t *testing.T) {
 	tr = NewTree(AvlTreeType)
 	testAvlWithData(testdata)
 
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
 	tr.Delete(&mytreenode{cost: 8})
+
+	tr.InorderTraverse(testWalker)
+	for _, v := range mtns {
+		fmt.Printf("%d\n", v.cost)
+	}
 }
 
 func TestAvlInsertRandom(t *testing.T) {

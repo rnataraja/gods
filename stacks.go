@@ -2,7 +2,7 @@ package gods
 
 type Stack interface {
 	Pop() interface{}
-	Push(interface{}) bool 
+	Push(interface{}) bool
 	Peek() interface{}
 	Length() int
 }
@@ -14,7 +14,6 @@ func NewStack(maxLen int) Stack {
 		return NewDynamicStack()
 	}
 }
-
 
 type fixedStack struct {
 	top     int
@@ -72,34 +71,36 @@ type dynamicStack struct {
 }
 
 func NewDynamicStack() Stack {
-	ds := dynamicStack{}
-	return ds
+	return new(dynamicStack)
 }
 
-func (st dynamicStack) Push(data interface{}) bool {
+func (st *dynamicStack) Push(data interface{}) bool {
 	d := new(dynamicStackNode)
-	d.next = st.top
 	d.member = data
+
+	d.next = st.top
 	st.top = d
+	st.slen++
 	return true
 }
 
-func (st dynamicStack) Pop() interface{} {
+func (st *dynamicStack) Pop() interface{} {
 	if st.top != nil {
 		d := st.top
 		st.top = st.top.next
+		st.slen--
 		return d.member
 	}
 	return nil
 }
 
-func (st dynamicStack) Peek() interface{} {
+func (st *dynamicStack) Peek() interface{} {
 	if st.top != nil {
 		return st.top.member
 	}
 	return nil
 }
 
-func (st dynamicStack) Length() int {
+func (st *dynamicStack) Length() int {
 	return st.slen
 }
