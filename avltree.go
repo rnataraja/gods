@@ -272,6 +272,122 @@ func (t *Tree) avlInsert(in TreeNodeData) {
 	}
 }
 
-func avlTreeDelete(in TreeNodeData) {
+func stackToPredecessor(tn *avlNode, stk Stack) *avlNode {
+	if tn.left == nil {
+		return nil
+	}
+	st := tn.left
+	stk.Push(st)
 
+	for st.right != nil {
+		st = st.right
+		stk.Push(st)
+	}
+	return st
+}
+
+func stackToSuccessor(tn *avlNode, stk Stack) *avlNode {
+	if tn.right == nil {
+		return nil
+	}
+
+	st := tn.right
+	stk.Push(st)
+
+	for st.left != nil {
+		st = st.left
+		stk.Push(st)
+	}
+	return st
+}
+
+func (t *Tree) avlDelete(in TreeNodeData) {
+
+	var victim *avlNode
+	var newroot *avlNode
+
+	stk := NewStack(0)
+
+	tn := t.root.(*avlNode)
+	for tn != nil {
+		stk.Push(tn)
+		if tn.data.GetTreeNodeCost() > in.GetTreeNodeCost() {
+			tn = tn.left
+			continue
+		} else if tn.data.GetTreeNodeCost() < in.GetTreeNodeCost() {
+			tn = tn.right
+			continue
+		} else if tn.data.GetTreeNodeCost() == in.GetTreeNodeCost() {
+			break
+		}
+	}
+
+	if tn == nil {
+		/* Cannot find the node, so return */
+		return
+	}
+
+	switch tn.balance {
+	case zerobal, onebal:
+		/* Left heavy, so replace with predecessor */
+		victim = stackToPredecessor(tn, stk)
+	case minusonebal:
+		/* Right heavy, so replace with successor */
+		victim = stackToSuccessor(tn, stk)
+	}
+	if victim != nil {
+		tn.data = victim.data
+	} else {
+		/* There is no victim meaning, this is a leaf node */
+		victim = tn
+	}
+	/* Pop away the last node */
+	prevst := stk.Pop()
+
+	if stk.Peek() == nil {
+		/* This must be a single node tree */
+		t.root = nil
+		return
+	}
+
+	for e := stk.Pop(); nil != e.(*avlNode); e = stk.Pop() {
+		st := e.(*avlNode)
+		if st.right == prevst {
+			if prevst == victim {
+				st.right = victim.right
+			}
+			if newroot != nil {
+				st.right = newroot
+			}
+			st.balance++
+		}
+		if st.left == prevst {
+			if prevst == victim {
+				st.left = victim.left
+			}
+			if newroot != nil {
+				st.left = newroot
+			}
+			st.balance--
+		}
+		newroot = nil
+
+		switch st.balance {
+		case minusonebal, onebal:
+			/* This is a deletion and not an addition, so we do not need to worry about the transitions
+			 * of balance from 0 -> -1 or 0 -> +1
+			 * The parents height has balance has not chaged
+			 */
+			return
+		case minustwobal, twobal:
+			newroot = avlTreeBalance(st)
+		case zerobal:
+			/* The tree bacame balanced, that means the parent height factor has changed
+			 * Now traverse up and alter the factor of the parent
+			 */
+		}
+	}
+	if newroot != nil {
+		t.root = newroot
+	}
 }

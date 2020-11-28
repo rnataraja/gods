@@ -191,6 +191,18 @@ func TestAvlInsertRLx(t *testing.T) {
 	testAvlWithData(testdata)
 }
 
+func TestAvlDelete(t *testing.T) {
+
+	var testdata []int64
+	testdata = []int64{8, 4, 6}
+	tr = nil
+	mtns = nil
+	tr = NewTree(AvlTreeType)
+	testAvlWithData(testdata)
+
+	tr.Delete(&mytreenode{cost: 8})
+}
+
 func TestAvlInsertRandom(t *testing.T) {
 
 	fmt.Printf("Test TestAvlInsertRandom\n")
