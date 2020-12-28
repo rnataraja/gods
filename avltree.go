@@ -14,14 +14,47 @@ const (
 )
 
 type avlNode struct {
-	balance int8
-	data    TreeNodeData
-	left    *avlNode
-	right   *avlNode
+	lh    int8
+	rh    int8
+	data  TreeNodeData
+	left  *avlNode
+	right *avlNode
+}
+
+func (n *avlNode) debugInfo() string {
+	return fmt.Sprintf("LH %d RH %d, Cost %d", n.lh, n.rh, n.data.GetTreeNodeCost())
 }
 
 func (n avlNode) treeNodeType() string {
 	return "AVL branch"
+}
+
+func (n *avlNode) balance() int8 {
+	return n.lh - n.rh
+}
+
+func nodeHeight(n *avlNode) int8 {
+	if n.lh > n.rh {
+		return n.lh
+	}
+
+	return n.rh
+}
+
+func inheritBalance(p *avlNode) {
+	var lh, rh int8
+	p.lh = int8(0)
+	p.rh = int8(0)
+
+	if p.left != nil {
+		lh = nodeHeight(p.left)
+		p.lh = lh + 1
+	}
+	if p.right != nil {
+		rh = nodeHeight(p.right)
+		p.rh = rh + 1
+	}
+
 }
 
 /* Right Right Rotation
@@ -39,6 +72,8 @@ func rightRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, f, g *avlNode
 
+	fmt.Println(" RR ")
+
 	a = pivot
 	b = a.left
 	c = b.left
@@ -51,16 +86,8 @@ func rightRotate(pivot *avlNode) *avlNode {
 
 	a.left = f
 	a.right = g
-
-	if c == nil {
-		b.balance = minusonebal
-		a.balance = 0
-		return b
-	}
-
 	inheritBalance(a)
 	inheritBalance(b)
-
 	return b
 }
 
@@ -79,6 +106,8 @@ func leftRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, f, g *avlNode
 
+	fmt.Println(" LL ")
+
 	a = pivot
 	b = a.right
 	c = b.right
@@ -92,12 +121,6 @@ func leftRotate(pivot *avlNode) *avlNode {
 
 	a.left = g
 	a.right = f
-
-	if c == nil {
-		b.balance = onebal
-		a.balance = 0
-		return b
-	}
 
 	inheritBalance(a)
 	inheritBalance(b)
@@ -118,6 +141,8 @@ func leftRotate(pivot *avlNode) *avlNode {
 func leftRightRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, d, e *avlNode
+
+	fmt.Println(" LR ")
 
 	a = pivot
 	b = pivot.left
@@ -152,6 +177,7 @@ func leftRightRotate(pivot *avlNode) *avlNode {
 func rightLeftRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, d, e *avlNode
+	fmt.Println(" RL ")
 
 	a = pivot
 	b = pivot.right
@@ -172,35 +198,25 @@ func rightLeftRotate(pivot *avlNode) *avlNode {
 	return c
 }
 
-func inheritBalance(p *avlNode) {
-
-	p.balance = zerobal
-	/* Re assign balance of a */
-	if p.right != nil && p.left != nil {
-		p.balance = (p.left.balance + p.right.balance) % twobal
-	} else if p.left != nil && p.left.balance != zerobal {
-		p.balance = onebal
-	} else if p.right != nil && p.right.balance != 0 {
-		p.balance = minusonebal
-	}
-}
-
 func avlTreeBalance(pivot *avlNode) *avlNode {
-	switch pivot.balance {
-	case 2:
-		switch pivot.left.balance {
-		case 1:
+	fmt.Printf("Balancing at %d ", pivot.data.GetTreeNodeCost())
+	switch pivot.balance() {
+	case twobal:
+		switch pivot.left.balance() {
+		case onebal:
 			return rightRotate(pivot)
-		case -1:
+		case minusonebal:
 			return leftRightRotate(pivot)
 		}
-	case -2:
-		switch pivot.right.balance {
-		case -1:
+	case minustwobal:
+		switch pivot.right.balance() {
+		case minusonebal:
 			return leftRotate(pivot)
-		case 1:
+		case onebal:
 			return rightLeftRotate(pivot)
 		}
+	default:
+		panic("Unknown balance value to balance AVL tree")
 	}
 	return nil
 }
@@ -216,39 +232,37 @@ func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 		if root.left != nil {
 			b, r := avlInsertHelper(root.left, newn)
 			if b {
-				root.balance++
+				root.lh++
 			} else {
 				if r != nil {
 					root.left = r
-				} else {
-					return false, nil
 				}
+				return false, nil
 			}
 		} else {
 			root.left = newn
-			root.balance++
+			root.lh++
 		}
-
 	} else {
 		if root.right != nil {
 			b, r := avlInsertHelper(root.right, newn)
 			if b {
-				root.balance--
+				root.rh++
 			} else {
 				if r != nil {
 					root.right = r
-				} else {
-					return false, nil
 				}
+				return false, nil
 			}
 		} else {
 			root.right = newn
-			root.balance--
+			root.rh++
 		}
 	}
 
-	switch root.balance {
+	switch root.balance() {
 	case zerobal:
+		//	fmt.Printf("Balance of node %d became zero\n ", root.data.GetTreeNodeCost())
 		return false, nil
 	case twobal, minustwobal:
 		newroot := avlTreeBalance(root)
@@ -257,6 +271,7 @@ func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 		return true, nil
 	}
 
+	panic("Internal AVL Tree Error")
 	/* we cant get here */
 	return false, nil
 }
@@ -265,6 +280,7 @@ func (t *Tree) avlInsert(in TreeNodeData) {
 
 	newn := new(avlNode)
 	newn.data = in
+	t.count++
 
 	if t.root == nil {
 		t.root = newn
@@ -273,9 +289,19 @@ func (t *Tree) avlInsert(in TreeNodeData) {
 	_, r := avlInsertHelper(t.root.(*avlNode), newn)
 	if r != nil {
 		t.root = r
+	} else {
+		switch t.root.(*avlNode).balance() {
+		case twobal, minustwobal:
+			newroot := avlTreeBalance(t.root.(*avlNode))
+			t.root = newroot
+		}
 	}
+	//fmt.Printf("Root LH: %d RH: %d\n", t.root.(*avlNode).lh, t.root.(*avlNode).rh)
 }
 
+/* Following two functions find the successor or a predecessor of a given binary tree node
+ * It will also store the nodes along the path into the given stack
+ */
 func stackToPredecessor(tn *avlNode, stk Stack) *avlNode {
 	if tn.left == nil {
 		return nil
@@ -322,7 +348,6 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 			tn = tn.right
 			continue
 		} else if tn.data.GetTreeNodeCost() == in.GetTreeNodeCost() {
-			fmt.Printf("Found the node\n")
 			break
 		}
 	}
@@ -332,7 +357,9 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 		return
 	}
 
-	switch tn.balance {
+	t.count--
+
+	switch tn.balance() {
 	case zerobal, onebal:
 		/* Left heavy, so replace with predecessor */
 		victim = stackToPredecessor(tn, stk)
@@ -346,18 +373,16 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 		/* There is no victim meaning, this is a leaf node */
 		victim = tn
 	}
-	fmt.Printf("Victim cost is %d\n", victim.data.GetTreeNodeCost())
-	/* Pop away the last node */
-	prevst := stk.Pop()
 
+	/* Pop away the last node, this is actually the victim itself  */
+	prevst := stk.Pop()
 	if stk.Peek() == nil {
 		/* This must be a single node tree */
 		t.root = nil
 		return
 	}
-	fmt.Printf("Needs work\n")
 
-	for e := stk.Pop(); nil != e.(*avlNode); e = stk.Pop() {
+	for e := stk.Pop(); e != nil && nil != e.(*avlNode); e = stk.Pop() {
 		st := e.(*avlNode)
 		if st.right == prevst {
 			fmt.Printf("Right Subtree . ")
@@ -367,23 +392,28 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 			}
 			if newroot != nil {
 				st.right = newroot
+				inheritBalance(st)
+				fmt.Printf("New subtree right\n")
 			}
-			st.balance++
+			st.rh--
 		}
 		if st.left == prevst {
 			fmt.Printf("Left Subtree . ")
 			if prevst == victim {
-				fmt.Printf("Victim")
+				fmt.Printf("Victim .. ")
 				st.left = victim.left
 			}
 			if newroot != nil {
 				st.left = newroot
+				inheritBalance(st)
+				fmt.Printf("New subtree left\n")
 			}
-			st.balance--
+			st.lh--
 		}
+		prevst = st
 		newroot = nil
 
-		switch st.balance {
+		switch st.balance() {
 		case minusonebal, onebal:
 			fmt.Printf("No further climb\n")
 			/* This is a deletion and not an addition, so we do not need to worry about the transitions
@@ -392,14 +422,17 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 			 */
 			return
 		case minustwobal, twobal:
+			fmt.Printf("Needs balancing at %d\n", st.data.GetTreeNodeCost())
 			newroot = avlTreeBalance(st)
+
 		case zerobal:
-			/* The tree bacame balanced, that means the parent height factor has changed
+			/* The tree became balanced, that means the parent height factor has changed
 			 * Now traverse up and alter the factor of the parent
 			 */
 		}
 	}
 	if newroot != nil {
 		t.root = newroot
+		fmt.Printf("New Root is %d\n", newroot.data.GetTreeNodeCost())
 	}
 }

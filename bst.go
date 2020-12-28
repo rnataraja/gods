@@ -1,7 +1,7 @@
 package gods
 
 import (
-"errors"
+	"errors"
 )
 
 type bstNode struct {
@@ -14,12 +14,15 @@ func (n bstNode) treeNodeType() string {
 	return "Binary Search Tree Node"
 }
 
+func (n *bstNode) debugInfo() string {
+	return ""
+}
 
 func (t *Tree) bstDelete(in TreeNodeData) {
 
 	var ptn *bstNode
 
-	tn := t.root.(* bstNode)
+	tn := t.root.(*bstNode)
 	for tn != nil {
 		if tn.data.GetTreeNodeCost() > in.GetTreeNodeCost() {
 			ptn = tn
@@ -34,14 +37,14 @@ func (t *Tree) bstDelete(in TreeNodeData) {
 		}
 	}
 
-	if (tn == nil) {
+	if tn == nil {
 		return
 	}
 
-    /* If the left subtree is valid, then find the right most node in the
-     * left subtree and replace the node
-     */
-	if tn.left != nil { 
+	/* If the left subtree is valid, then find the right most node in the
+	 * left subtree and replace the node
+	 */
+	if tn.left != nil {
 		rtn := tn.left
 		for rtn.right != nil {
 			ptn = rtn
@@ -49,7 +52,7 @@ func (t *Tree) bstDelete(in TreeNodeData) {
 		}
 
 		tn.data = rtn.data
-		if rtn == tn.left  {
+		if rtn == tn.left {
 			tn.left = rtn.left
 		} else {
 			ptn.right = rtn.left
@@ -75,7 +78,7 @@ func (t *Tree) bstDelete(in TreeNodeData) {
 			t.root = ptn
 		} else if ptn.right == tn {
 			/* we are removing a leaf node, just mark the parent child pointer to nil */
-			ptn.right = nil 
+			ptn.right = nil
 		} else if ptn.left == tn {
 			ptn.left = nil
 		}
@@ -91,7 +94,7 @@ func (t *Tree) bstInsert(in TreeNodeData) {
 	newn.data = in
 
 	if t.root != nil {
-		tn = t.root.(*bstNode)	
+		tn = t.root.(*bstNode)
 	}
 	for tn != nil {
 		if tn.data.GetTreeNodeCost() == in.GetTreeNodeCost() {
