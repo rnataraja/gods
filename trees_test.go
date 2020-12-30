@@ -299,7 +299,7 @@ func TestAvlDeleteS5(t *testing.T) {
 	}
 }
 
-func TestAvlS7(t *testing.T) {
+func TestAvlS6(t *testing.T) {
 
 	var testdata []int64
 	testdata = []int64{
@@ -377,7 +377,7 @@ func TestAvlS7(t *testing.T) {
 	return
 }
 
-func TestAvlDeleteS6(t *testing.T) {
+func TestAvlInsertS7(t *testing.T) {
 
 	var testdata []int64
 	testdata = []int64{616, 644, 374, 269, 450, 765, 583, 161, 172, 564, 553, 239, 455, 348, 431, 186, 391, 462, 631, 522,
@@ -409,28 +409,44 @@ func TestAvlDeleteS6(t *testing.T) {
 	fmt.Printf("%d\n", len(mtns))
 }
 
-func TestAvlInsertRandom(t *testing.T) {
-
-	fmt.Printf("Test TestAvlInsertRandom\n")
+func TestAvlS8(t *testing.T) {
 
 	var testdata []int64
-	r := rand.New(rand.NewSource(time.Now().Unix()))
-	tr = NewTree(BstTreetype)
-	for i := 0; i < 512*1024; i++ {
-		testdata = append(testdata, r.Int63())
+	testdata = []int64{
+		8528, 4971, 7285, 1577, 5417, 2303, 8240, 8674, 9000, 9685, 4855, 1207, 280, 365, 7984, 9201, 8519, 7031,
+		8588, 9530, 4286, 7358, 103, 2559, 6932, 6424, 9835, 8998, 2060, 7720, 2268, 1342, 3695, 2213, 4121, 9565,
+		1805, 3882, 8749, 8159, 7254, 4332, 3512, 8328, 2913, 8768, 162, 6908, 7404, 7885, 7856, 8076, 3316, 324,
+		2510, 5538, 3871, 6094, 7238, 1582, 1713, 4851, 4770, 1166, 3027, 1529, 1337, 5428, 1251, 9686, 5965, 1509,
+		4552, 83, 2058, 2620,
 	}
 
 	tr = nil
 	mtns = nil
+
+	//fmt.Printf("Inserting into tree %d nodes\n", len(testdata))
 	tr = NewTree(AvlTreeType)
 	testAvlWithData(testdata)
 
-	minh, maxh := tr.MinMaxHeight()
-	fmt.Printf("Max Height of the Tree %d, Min Height of the tree %d\n", maxh, minh)
+	fmt.Printf("Now Dumping tree\n")
+	tr.DebugTree()
+	tr.Validate()
 
+	mtns = nil
+	tr.InorderTraverse(testWalker)
+	fmt.Printf("%d\n", len(mtns))
+
+	i := 0
+	for tr.Count() != 0 {
+		fmt.Printf("Now Deleting %d %d \n", i, mtns[i].cost)
+		tr.DebugTree()
+		tr.Delete(&mytreenode{cost: mtns[i].cost})
+		tr.DebugTree()
+		i++
+	}
+	return
 }
 
-func TestAvlInsertDeleteRandom(t *testing.T) {
+func TestAvlRandom(t *testing.T) {
 
 	n := uint32(1024 * 1024)
 
@@ -447,6 +463,11 @@ func TestAvlInsertDeleteRandom(t *testing.T) {
 	tr = NewTree(AvlTreeType)
 	testAvlWithData(testdata)
 
+	tr.Validate()
+
+	minh, maxh := tr.MinMaxHeight()
+	fmt.Printf("Max Height of the Tree %d, Min Height of the tree %d\n", maxh, minh)
+
 	fmt.Printf("Done inserting 4Million entries into tree, Now doing delete test\n")
 
 	for tr.Count() != 0 {
@@ -454,7 +475,7 @@ func TestAvlInsertDeleteRandom(t *testing.T) {
 		if mtns[i].cost != int64(0) {
 			tr.Delete(&mytreenode{cost: mtns[i].cost})
 			mtns[i].cost = int64(0)
-			fmt.Printf("Tree Count Now is %d\n", tr.Count())
+			//fmt.Printf("Tree Count Now is %d\n", tr.Count())
 		}
 	}
 }
