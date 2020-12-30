@@ -65,11 +65,39 @@ func (t *Tree) Count() int {
 	return t.count
 }
 
-func (t *Tree) InorderTraverse(walker TreeWalkerCallBack) {
-	inorderTraverseHelper(t.root, walker)
+func (t *Tree) Validate() {
+	//	preorderTraverseHelper(t.root, true, func(d TreeNodeData) int { return WALK_FORWARD })
+	preorderTraverseHelper(t.root, true, nil)
+
 }
 
-func inorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
+func treeWalkerCallBackHelper(validate bool, n treeNode, walker TreeWalkerCallBack) {
+
+	switch n.(type) {
+	case *bstNode:
+		if !validate {
+			walker(n.(*bstNode).data)
+		}
+	case *avlNode:
+		if validate {
+			switch n.(*avlNode).lh - n.(*avlNode).rh {
+			case onebal, minusonebal, zerobal:
+			default:
+				fmt.Printf("Bad Tree Node in the AVL Tree, LH %d RH %d Cost: %d\n",
+					n.(*avlNode).lh, n.(*avlNode).rh, n.(*avlNode).data.GetTreeNodeCost())
+				panic("Bad Tree Node")
+			}
+		} else {
+			walker(n.(*avlNode).data)
+		}
+	}
+}
+
+func (t *Tree) InorderTraverse(walker TreeWalkerCallBack) {
+	inorderTraverseHelper(t.root, false, walker)
+}
+
+func inorderTraverseHelper(n treeNode, validate bool, walker TreeWalkerCallBack) {
 
 	switch n.(type) {
 	case *bstNode:
@@ -84,31 +112,26 @@ func inorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
 
 	switch n.(type) {
 	case *bstNode:
-		inorderTraverseHelper(n.(*bstNode).left, walker)
+		inorderTraverseHelper(n.(*bstNode).left, validate, walker)
 	case *avlNode:
-		inorderTraverseHelper(n.(*avlNode).left, walker)
+		inorderTraverseHelper(n.(*avlNode).left, validate, walker)
 	}
+
+	treeWalkerCallBackHelper(validate, n, walker)
 
 	switch n.(type) {
 	case *bstNode:
-		walker(n.(*bstNode).data)
+		inorderTraverseHelper(n.(*bstNode).right, validate, walker)
 	case *avlNode:
-		walker(n.(*avlNode).data)
-	}
-
-	switch n.(type) {
-	case *bstNode:
-		inorderTraverseHelper(n.(*bstNode).right, walker)
-	case *avlNode:
-		inorderTraverseHelper(n.(*avlNode).right, walker)
+		inorderTraverseHelper(n.(*avlNode).right, validate, walker)
 	}
 }
 
 func (t *Tree) PreorderTraverse(walker TreeWalkerCallBack) {
-	preorderTraverseHelper(t.root, walker)
+	preorderTraverseHelper(t.root, false, walker)
 }
 
-func preorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
+func preorderTraverseHelper(n treeNode, validate bool, walker TreeWalkerCallBack) {
 
 	switch n.(type) {
 	case *bstNode:
@@ -119,36 +142,30 @@ func preorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
 		if n.(*avlNode) == nil {
 			return
 		}
+	}
 
+	treeWalkerCallBackHelper(validate, n, walker)
+
+	switch n.(type) {
+	case *bstNode:
+		preorderTraverseHelper(n.(*bstNode).left, validate, walker)
+	case *avlNode:
+		preorderTraverseHelper(n.(*avlNode).left, validate, walker)
 	}
 
 	switch n.(type) {
 	case *bstNode:
-		walker(n.(*bstNode).data)
+		preorderTraverseHelper(n.(*bstNode).right, validate, walker)
 	case *avlNode:
-		walker(n.(*avlNode).data)
-	}
-
-	switch n.(type) {
-	case *bstNode:
-		preorderTraverseHelper(n.(*bstNode).left, walker)
-	case *avlNode:
-		preorderTraverseHelper(n.(*avlNode).left, walker)
-	}
-
-	switch n.(type) {
-	case *bstNode:
-		preorderTraverseHelper(n.(*bstNode).right, walker)
-	case *avlNode:
-		preorderTraverseHelper(n.(*avlNode).right, walker)
+		preorderTraverseHelper(n.(*avlNode).right, validate, walker)
 	}
 }
 
 func (t *Tree) PostorderTraverse(walker TreeWalkerCallBack) {
-	postorderTraverseHelper(t.root, walker)
+	postorderTraverseHelper(t.root, false, walker)
 }
 
-func postorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
+func postorderTraverseHelper(n treeNode, validate bool, walker TreeWalkerCallBack) {
 
 	switch n.(type) {
 	case *bstNode:
@@ -163,24 +180,19 @@ func postorderTraverseHelper(n treeNode, walker TreeWalkerCallBack) {
 
 	switch n.(type) {
 	case *bstNode:
-		postorderTraverseHelper(n.(*bstNode).left, walker)
+		postorderTraverseHelper(n.(*bstNode).left, validate, walker)
 	case *avlNode:
-		postorderTraverseHelper(n.(*avlNode).left, walker)
+		postorderTraverseHelper(n.(*avlNode).left, validate, walker)
 	}
 
 	switch n.(type) {
 	case *bstNode:
-		postorderTraverseHelper(n.(*bstNode).right, walker)
+		postorderTraverseHelper(n.(*bstNode).right, validate, walker)
 	case *avlNode:
-		postorderTraverseHelper(n.(*avlNode).right, walker)
+		postorderTraverseHelper(n.(*avlNode).right, validate, walker)
 	}
 
-	switch n.(type) {
-	case *bstNode:
-		walker(n.(*bstNode).data)
-	case *avlNode:
-		walker(n.(*avlNode).data)
-	}
+	treeWalkerCallBackHelper(validate, n, walker)
 }
 
 func debugTreeHelper(n treeNode, level int) {

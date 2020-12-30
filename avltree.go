@@ -5,6 +5,28 @@ import (
 	"fmt"
 )
 
+/*
+If there are n nodes in AVL tree, smallest possible height of AVL tree is floor(log2n).
+If there are n nodes in AVL tree, tallest possible height of AVL tree could be 1.44*log2n.
+
+Follownig Source : https://www.quora.com/What-is-the-maximum-height-of-an-AVL-tree-with-P-nodes
+Max Nodes in an AVL tree is log (sqrt(5).N)
+                               phi
+
+  phi = (1 + sqrt(5))/2
+
+The question is most easily answered by going in the other direction first:
+What is the fewest number of nodes you need to make an AVL tree of height k? That’s surprisingly easy.
+Let the answer be A(k).
+Then one child sub-tree must have height k-1, and the other one can have height no less than k-2,
+so to minimize the nodes in the subtrees, we should have one child be A(k-1) and the other be A(k-2).
+Adding in the one node of the root, we get A(k) = A(k-1) + A(k-2) + 1, with base cases A(0) = 1; A(1) = 2.
+Letting B(k) = A(k) + 1 and substituting, we get B(k) = B(k-1) + B(k-2), i.e. the Fibonacci series (shifted by
+three positions). Consequently, A(k) = F(k-3) - 1. Using Binet’s formula for F(k), then solving
+for P (and ignoring a couple of small constants), we get essentially the formula above. (Keep track of the “-1” and
+the shift for a more accurate formula.)
+*/
+
 const (
 	zerobal     int8 = 0
 	onebal      int8 = 1
@@ -72,8 +94,6 @@ func rightRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, f, g *avlNode
 
-	fmt.Println(" RR ")
-
 	a = pivot
 	b = a.left
 	c = b.left
@@ -86,8 +106,10 @@ func rightRotate(pivot *avlNode) *avlNode {
 
 	a.left = f
 	a.right = g
+	inheritBalance(c)
 	inheritBalance(a)
 	inheritBalance(b)
+
 	return b
 }
 
@@ -106,8 +128,6 @@ func leftRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, f, g *avlNode
 
-	fmt.Println(" LL ")
-
 	a = pivot
 	b = a.right
 	c = b.right
@@ -122,6 +142,7 @@ func leftRotate(pivot *avlNode) *avlNode {
 	a.left = g
 	a.right = f
 
+	inheritBalance(c)
 	inheritBalance(a)
 	inheritBalance(b)
 	return b
@@ -141,8 +162,6 @@ func leftRotate(pivot *avlNode) *avlNode {
 func leftRightRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, d, e *avlNode
-
-	fmt.Println(" LR ")
 
 	a = pivot
 	b = pivot.left
@@ -177,7 +196,6 @@ func leftRightRotate(pivot *avlNode) *avlNode {
 func rightLeftRotate(pivot *avlNode) *avlNode {
 
 	var a, b, c, d, e *avlNode
-	fmt.Println(" RL ")
 
 	a = pivot
 	b = pivot.right
@@ -199,7 +217,6 @@ func rightLeftRotate(pivot *avlNode) *avlNode {
 }
 
 func avlTreeBalance(pivot *avlNode) *avlNode {
-	fmt.Printf("Balancing at %d ", pivot.data.GetTreeNodeCost())
 	switch pivot.balance() {
 	case twobal:
 		switch pivot.left.balance() {
@@ -207,6 +224,8 @@ func avlTreeBalance(pivot *avlNode) *avlNode {
 			return rightRotate(pivot)
 		case minusonebal:
 			return leftRightRotate(pivot)
+		default:
+			panic("Unknown balance value to balance AVL tree")
 		}
 	case minustwobal:
 		switch pivot.right.balance() {
@@ -214,6 +233,8 @@ func avlTreeBalance(pivot *avlNode) *avlNode {
 			return leftRotate(pivot)
 		case onebal:
 			return rightLeftRotate(pivot)
+		default:
+			panic("Unknown balance value to balance AVL tree")
 		}
 	default:
 		panic("Unknown balance value to balance AVL tree")
@@ -262,7 +283,6 @@ func avlInsertHelper(root, newn *avlNode) (bool, *avlNode) {
 
 	switch root.balance() {
 	case zerobal:
-		//	fmt.Printf("Balance of node %d became zero\n ", root.data.GetTreeNodeCost())
 		return false, nil
 	case twobal, minustwobal:
 		newroot := avlTreeBalance(root)
@@ -296,7 +316,6 @@ func (t *Tree) avlInsert(in TreeNodeData) {
 			t.root = newroot
 		}
 	}
-	//fmt.Printf("Root LH: %d RH: %d\n", t.root.(*avlNode).lh, t.root.(*avlNode).rh)
 }
 
 /* Following two functions find the successor or a predecessor of a given binary tree node
@@ -331,6 +350,32 @@ func stackToSuccessor(tn *avlNode, stk Stack) *avlNode {
 	return st
 }
 
+func avlTreeDeleteReBalance(pivot *avlNode) *avlNode {
+	switch pivot.balance() {
+	case twobal:
+		switch pivot.left.balance() {
+		case zerobal, onebal:
+			return rightRotate(pivot)
+		case minusonebal:
+			return leftRightRotate(pivot)
+		default:
+			panic("Unknown balance value to balance AVL tree")
+		}
+	case minustwobal:
+		switch pivot.right.balance() {
+		case zerobal, minusonebal:
+			return leftRotate(pivot)
+		case onebal:
+			return rightLeftRotate(pivot)
+		default:
+			panic("Unknown balance value to balance AVL tree")
+		}
+	default:
+		panic("Unknown balance value to balance AVL tree")
+	}
+	return nil
+}
+
 func (t *Tree) avlDelete(in TreeNodeData) {
 
 	var victim *avlNode
@@ -362,9 +407,11 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 	switch tn.balance() {
 	case zerobal, onebal:
 		/* Left heavy, so replace with predecessor */
+		fmt.Printf("Left Heavy\n")
 		victim = stackToPredecessor(tn, stk)
 	case minusonebal:
 		/* Right heavy, so replace with successor */
+		fmt.Printf("Right Heavy\n")
 		victim = stackToSuccessor(tn, stk)
 	}
 	if victim != nil {
@@ -383,56 +430,53 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 	}
 
 	for e := stk.Pop(); e != nil && nil != e.(*avlNode); e = stk.Pop() {
+
 		st := e.(*avlNode)
+
 		if st.right == prevst {
-			fmt.Printf("Right Subtree . ")
-			if prevst == victim {
-				fmt.Printf("Victim %v ", victim.right)
-				st.right = victim.right
-			}
+
 			if newroot != nil {
 				st.right = newroot
-				inheritBalance(st)
-				fmt.Printf("New subtree right\n")
 			}
-			st.rh--
-		}
-		if st.left == prevst {
-			fmt.Printf("Left Subtree . ")
 			if prevst == victim {
-				fmt.Printf("Victim .. ")
-				st.left = victim.left
+				st.right = nil
 			}
+		}
+
+		if st.left == prevst {
+
 			if newroot != nil {
 				st.left = newroot
-				inheritBalance(st)
-				fmt.Printf("New subtree left\n")
 			}
-			st.lh--
+			if prevst == victim {
+				st.left = nil
+			}
 		}
+
+		inheritBalance(st)
 		prevst = st
 		newroot = nil
 
 		switch st.balance() {
 		case minusonebal, onebal:
-			fmt.Printf("No further climb\n")
 			/* This is a deletion and not an addition, so we do not need to worry about the transitions
 			 * of balance from 0 -> -1 or 0 -> +1
 			 * The parents height has balance has not chaged
 			 */
 			return
 		case minustwobal, twobal:
-			fmt.Printf("Needs balancing at %d\n", st.data.GetTreeNodeCost())
-			newroot = avlTreeBalance(st)
+			fmt.Printf("Balancing at %d\n", st.data.GetTreeNodeCost())
+			newroot = avlTreeDeleteReBalance(st)
+			fmt.Printf("New Root after balance Balancing %d\n", newroot.data.GetTreeNodeCost())
 
 		case zerobal:
 			/* The tree became balanced, that means the parent height factor has changed
 			 * Now traverse up and alter the factor of the parent
 			 */
 		}
+
 	}
 	if newroot != nil {
 		t.root = newroot
-		fmt.Printf("New Root is %d\n", newroot.data.GetTreeNodeCost())
 	}
 }
