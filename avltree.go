@@ -77,6 +77,11 @@ func inheritBalance(p *avlNode) {
 		p.rh = rh + 1
 	}
 
+	x := p.lh - p.rh
+	if x > twobal || x < minustwobal {
+		panic("Bad Balance Inherit")
+	}
+
 }
 
 /* Right Right Rotation
@@ -351,8 +356,8 @@ func stackToSuccessor(tn *avlNode, stk Stack) *avlNode {
 }
 
 func avlTreeDeleteReBalance(pivot *avlNode) *avlNode {
-	switch pivot.balance() {
-	case twobal:
+	switch {
+	case pivot.balance() >= twobal:
 		switch pivot.left.balance() {
 		case zerobal, onebal:
 			return rightRotate(pivot)
@@ -361,7 +366,7 @@ func avlTreeDeleteReBalance(pivot *avlNode) *avlNode {
 		default:
 			panic("Unknown balance value to balance AVL tree")
 		}
-	case minustwobal:
+	case pivot.balance() <= -twobal:
 		switch pivot.right.balance() {
 		case zerobal, minusonebal:
 			return leftRotate(pivot)
@@ -407,14 +412,16 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 	switch tn.balance() {
 	case zerobal, onebal:
 		/* Left heavy, so replace with predecessor */
-		fmt.Printf("Left Heavy\n")
 		victim = stackToPredecessor(tn, stk)
 	case minusonebal:
 		/* Right heavy, so replace with successor */
-		fmt.Printf("Right Heavy\n")
 		victim = stackToSuccessor(tn, stk)
 	}
 	if victim != nil {
+		if victim.left != nil && victim.right != nil {
+			panic("Victim is invalid, has both left and right children\n")
+		}
+		/* We found a victim, copy the data from the victim into the node that is getting deleted */
 		tn.data = victim.data
 	} else {
 		/* There is no victim meaning, this is a leaf node */
@@ -434,22 +441,28 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 		st := e.(*avlNode)
 
 		if st.right == prevst {
-
 			if newroot != nil {
 				st.right = newroot
 			}
 			if prevst == victim {
-				st.right = nil
+				if victim.left != nil {
+					st.right = victim.left
+				} else {
+					st.right = victim.right
+				}
 			}
 		}
 
 		if st.left == prevst {
-
 			if newroot != nil {
 				st.left = newroot
 			}
 			if prevst == victim {
-				st.left = nil
+				if victim.left != nil {
+					st.left = victim.left
+				} else {
+					st.left = victim.right
+				}
 			}
 		}
 
@@ -465,10 +478,7 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 			 */
 			return
 		case minustwobal, twobal:
-			fmt.Printf("Balancing at %d\n", st.data.GetTreeNodeCost())
 			newroot = avlTreeDeleteReBalance(st)
-			fmt.Printf("New Root after balance Balancing %d\n", newroot.data.GetTreeNodeCost())
-
 		case zerobal:
 			/* The tree became balanced, that means the parent height factor has changed
 			 * Now traverse up and alter the factor of the parent
