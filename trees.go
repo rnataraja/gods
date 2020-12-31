@@ -81,7 +81,7 @@ func treeWalkerCallBackHelper(validate bool, n treeNode, walker TreeWalkerCallBa
 	case *avlNode:
 		if validate {
 			switch n.(*avlNode).lh - n.(*avlNode).rh {
-			case onebal, minusonebal, zerobal:
+			case onebal, minusonebal, zerobal, twobal, minustwobal:
 			default:
 				fmt.Printf("Bad Tree Node in the AVL Tree, LH %d RH %d Cost: %d\n",
 					n.(*avlNode).lh, n.(*avlNode).rh, n.(*avlNode).data.GetTreeNodeCost())
@@ -195,34 +195,11 @@ func postorderTraverseHelper(n treeNode, validate bool, walker TreeWalkerCallBac
 	treeWalkerCallBackHelper(validate, n, walker)
 }
 
-func debugTreeHelper(n treeNode, level int) {
-
-	switch n.(type) {
-	case *bstNode:
-		return
-	case *avlNode:
-		if n.(*avlNode) == nil {
-			return
-		}
-
-	}
-
-	fmt.Println(level, ":", n.debugInfo())
-
-	switch n.(type) {
-	case *avlNode:
-		debugTreeHelper(n.(*avlNode).left, level+1)
-	}
-
-	switch n.(type) {
-	case *avlNode:
-		debugTreeHelper(n.(*avlNode).right, level+1)
-	}
-}
-
 func (t *Tree) DebugTree() {
+
 	type debugtreeQelem struct {
 		n     treeNode
+		p     treeNode
 		level int
 	}
 
@@ -231,30 +208,31 @@ func (t *Tree) DebugTree() {
 	}
 
 	q := NewDynamicQueue()
-	qn := debugtreeQelem{n: t.root, level: 1}
+	qn := debugtreeQelem{n: t.root, p: t.root, level: 1}
 	q.Enqueue(qn)
 
 	for qe := q.Dequeue(); qe != nil; qe = q.Dequeue() {
 		qn = qe.(debugtreeQelem)
 		l := qn.level
 		n := qn.n
+		p := qn.p
 
-		fmt.Println(l, ":", n.debugInfo())
+		fmt.Println(l, ":", n.debugInfo(), "Parent:", p.debugInfo())
 
 		switch n.(type) {
 		case *bstNode:
 			if n.(*bstNode).left != nil {
-				q.Enqueue(debugtreeQelem{n: n.(*bstNode).left, level: l + 1})
+				q.Enqueue(debugtreeQelem{n: n.(*bstNode).left, p: n, level: l + 1})
 			}
 			if n.(*bstNode).right != nil {
-				q.Enqueue(debugtreeQelem{n: n.(*bstNode).right, level: l + 1})
+				q.Enqueue(debugtreeQelem{n: n.(*bstNode).right, p: n, level: l + 1})
 			}
 		case *avlNode:
 			if n.(*avlNode).left != nil {
-				q.Enqueue(debugtreeQelem{n: n.(*avlNode).left, level: l + 1})
+				q.Enqueue(debugtreeQelem{n: n.(*avlNode).left, p: n, level: l + 1})
 			}
 			if n.(*avlNode).right != nil {
-				q.Enqueue(debugtreeQelem{n: n.(*avlNode).right, level: l + 1})
+				q.Enqueue(debugtreeQelem{n: n.(*avlNode).right, p: n, level: l + 1})
 			}
 		}
 	}

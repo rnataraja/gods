@@ -4,8 +4,6 @@ import (
 	"fmt"
 )
 
-
-
 /* Heap Types */
 const (
 	MIN_HEAP = 1
@@ -13,7 +11,6 @@ const (
 
 	minParallelBuildHeight = 10
 	minParallelTreeCount   = 10000
-
 )
 
 /* Dont think there is a better way to set cost and automatically reHeapify
@@ -32,7 +29,6 @@ type Heap struct {
 
 type HeapWalkCallBack func(HeapNode) int
 
-
 func NewHeap(mode int, nodes []HeapNode) *Heap {
 	h := new(Heap)
 	h.Mode = mode
@@ -43,7 +39,6 @@ func NewHeap(mode int, nodes []HeapNode) *Heap {
 	}
 	return h
 }
-
 
 func (h Heap) LockHeap() {
 	h.lock = true
@@ -278,7 +273,7 @@ func (h Heap) BuildHeap() {
 
 func (h Heap) EnQueue(n HeapNode) {
 	h.Nodes = append(h.Nodes, n)
-	if (!h.lock) {
+	if !h.lock {
 		floatUp(h.Nodes, h.Mode)
 	}
 }
