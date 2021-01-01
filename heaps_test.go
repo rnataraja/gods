@@ -68,7 +68,7 @@ func drawSkyline(lines []skyline) {
 				prev = qn.cost
 			}
 			purged := false
-			pq.HeapTraverseModify(false, func(hn HeapNode) int {
+			pq.HeapTraverse(false, func(hn HeapNode) int {
 				l := hn.(IntNode)
 				if purged {
 					return WALK_FORWARD
@@ -156,12 +156,42 @@ func TestHeapSkyline(t *testing.T) {
 	drawSkyline(line)
 }
 
-func TestHeap10K(t *testing.T) {
-	sr := startRand()
-	n := make([]HeapNode, 200000000, 200000000)
+func TestHeap32(t *testing.T) {
 
-	for i := 0; i < 200000000; i++ {
-		n[i] = IntNode{cost: sr.Int()}
+	testdata := []int{
+		8528, 4971, 7285, 1577, 5417, 2303, 8240, 8674, 9000, 9685, 4855, 1207, 280, 365, 7984, 9201, 8519, 7031,
+		8588, 9530, 4286, 7358, 103, 2559, 6932, 6424, 9835, 8998, 2060, 7720, 2268, 1342, 3695, 2213, 4121, 9565,
+		1805, 3882, 8749, 8159, 7254, 4332, 3512, 8328, 2913, 8768, 162, 6908, 7404, 7885, 7856, 8076, 3316, 324,
+		2510, 5538, 3871, 6094, 7238, 1582, 1713, 4851, 4770, 1166, 3027, 1529, 1337, 5428, 1251, 9686, 5965, 1509,
+		4552, 83, 2058, 2620,
+	}
+
+	n := make([]HeapNode, 16, 16)
+
+	for i := 0; i < len(n); i++ {
+		fmt.Printf("%d : %d ", i, testdata[i])
+		x := IntNode{cost: testdata[i]}
+		n[i] = x
+	}
+	fmt.Printf("\n")
+	h := NewHeap(MIN_HEAP, n)
+	h.BuildHeap()
+	if h.Validate() {
+		fmt.Printf("Heapify sequential successfull\n")
+	} else {
+		fmt.Printf("Heapify sequential Failed\n")
+	}
+	h.PrintHeap()
+}
+
+func TestHeap10K(t *testing.T) {
+	const nNodes = 1024 * 1024 * 1
+	sr := startRand()
+	n := make([]HeapNode, nNodes, nNodes)
+
+	for i := 0; i < nNodes; i++ {
+		x := IntNode{cost: sr.Int()}
+		n[i] = x
 	}
 
 	{
@@ -171,6 +201,12 @@ func TestHeap10K(t *testing.T) {
 		st := time.Now().UnixNano()
 		h.BuildHeapParallel()
 		en := time.Now().UnixNano()
+		if h.Validate() {
+			fmt.Printf("Heapify parallel successfull\n")
+		} else {
+			fmt.Printf("Heapify parallel Failed\n")
+		}
+
 		fmt.Printf("Time Taken Parallel %d\n", (en-st)/1000000)
 	}
 
@@ -181,6 +217,11 @@ func TestHeap10K(t *testing.T) {
 		st := time.Now().UnixNano()
 		h.BuildHeap()
 		en := time.Now().UnixNano()
+		if h.Validate() {
+			fmt.Printf("Heapify sequential successfull\n")
+		} else {
+			fmt.Printf("Heapify sequential Failed\n")
+		}
 		fmt.Printf("Time Taken Sequential %d\n", (en-st)/1000000)
 
 	}

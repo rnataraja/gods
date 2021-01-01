@@ -4,6 +4,53 @@ import (
 	"fmt"
 )
 
+/* Graph Types */
+type GraphError struct {
+	Code int
+	Str  string
+}
+
+func (err GraphError) Error() string {
+	return err.Str
+}
+
+type GraphVertex interface {
+	GetVertexName() string // Implment this to become a Graph Vertex
+}
+
+type Path []GraphVertex
+
+type EdgeCostFn func(vfrom GraphVertex, vto GraphVertex) int
+
+type GraphEdge struct {
+	vfrom  GraphVertex // From Vertex
+	vto    GraphVertex // To Vertex
+	CostFn EdgeCostFn  // A Function that if set will be used to find the cost of this edge
+	Cost   int         // A static value of the cost, Funciton has higher priority over the static cost
+}
+
+/* Heap Implementor */
+func (ge *GraphEdge) GetHeapNodeCost() int {
+
+	if ge.CostFn != nil {
+		return ge.CostFn(ge.vfrom, ge.vto)
+	} else {
+		return ge.Cost
+	}
+}
+
+func (ge *GraphEdge) Serialize() string {
+	return ge.vfrom.GetVertexName() + "--->" + ge.vto.GetVertexName()
+}
+
+type Graph struct {
+	Vertices map[string]GraphVertex           // A Map of all veriticed mapped by their string name
+	Directed bool                             // Is this a directed graph or an undirected one
+	DCost    int                              // Cost of disconnected edge
+	EdgeHeap map[string]*Heap                 // A heap of all edges froma a particvular vertex,
+	EdgeMap  map[string]map[string]*GraphEdge // A Map of all Edges for each Vertex
+}
+
 func NewGraph(directed bool, dCost int) *Graph {
 
 	g := new(Graph)
