@@ -1,4 +1,4 @@
-package gods
+package common
 
 type Queue interface {
 	Enqueue(interface{}) bool

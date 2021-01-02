@@ -1,4 +1,4 @@
-package gods
+package graph
 
 import (
 	"bufio"

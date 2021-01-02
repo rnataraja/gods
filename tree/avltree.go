@@ -1,8 +1,9 @@
 /********************************* AVL TREE FUNCTIONS *********************************/
-package gods
+package tree
 
 import (
 	"fmt"
+	"github.com/rnataraja/gods/common"
 )
 
 /*
@@ -326,7 +327,7 @@ func (t *Tree) avlInsert(in TreeNodeData) {
 /* Following two functions find the successor or a predecessor of a given binary tree node
  * It will also store the nodes along the path into the given stack
  */
-func stackToPredecessor(tn *avlNode, stk Stack) *avlNode {
+func stackToPredecessor(tn *avlNode, stk common.Stack) *avlNode {
 	if tn.left == nil {
 		return nil
 	}
@@ -340,7 +341,7 @@ func stackToPredecessor(tn *avlNode, stk Stack) *avlNode {
 	return st
 }
 
-func stackToSuccessor(tn *avlNode, stk Stack) *avlNode {
+func stackToSuccessor(tn *avlNode, stk common.Stack) *avlNode {
 	if tn.right == nil {
 		return nil
 	}
@@ -386,7 +387,7 @@ func (t *Tree) avlDelete(in TreeNodeData) {
 	var victim *avlNode
 	var newroot *avlNode
 
-	stk := NewStack(0)
+	stk := common.NewStack(0)
 
 	tn := t.root.(*avlNode)
 	for tn != nil {

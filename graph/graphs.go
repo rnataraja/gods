@@ -1,13 +1,62 @@
-package gods
+package graph
 
 import (
 	"fmt"
+	"github.com/rnataraja/gods/common"
+	"github.com/rnataraja/gods/types"
 )
+
+/* Graph Types */
+type GraphError struct {
+	Code int
+	Str  string
+}
+
+func (err GraphError) Error() string {
+	return err.Str
+}
+
+type GraphVertex interface {
+	GetVertexName() string // Implment this to become a Graph Vertex
+}
+
+type EdgeCostFn func(vfrom GraphVertex, vto GraphVertex) int
+
+type GraphEdge struct {
+	vfrom  GraphVertex // From Vertex
+	vto    GraphVertex // To Vertex
+	CostFn EdgeCostFn  // A Function that if set will be used to find the cost of this edge
+	Cost   int         // A static value of the cost, Funciton has higher priority over the static cost
+}
+
+type Graph struct {
+	Vertices map[string]GraphVertex           // A Map of all veriticed mapped by their string name
+	Directed bool                             // Is this a directed graph or an undirected one
+	DCost    int                              // Cost of disconnected edge
+	EdgeHeap map[string]*common.Heap          // A heap of all edges froma a particvular vertex,
+	EdgeMap  map[string]map[string]*GraphEdge // A Map of all Edges for each Vertex
+}
+
+type Path []GraphVertex
+
+/* Heap Implementor */
+func (ge *GraphEdge) GetHeapNodeCost() int {
+
+	if ge.CostFn != nil {
+		return ge.CostFn(ge.vfrom, ge.vto)
+	} else {
+		return ge.Cost
+	}
+}
+
+func (ge *GraphEdge) Serialize() string {
+	return ge.vfrom.GetVertexName() + "--->" + ge.vto.GetVertexName()
+}
 
 func NewGraph(directed bool, dCost int) *Graph {
 
 	g := new(Graph)
-	g.EdgeHeap = make(map[string]*Heap)
+	g.EdgeHeap = make(map[string]*common.Heap)
 	g.EdgeMap = make(map[string]map[string]*GraphEdge)
 	g.Vertices = make(map[string]GraphVertex)
 	g.Directed = directed
@@ -48,10 +97,10 @@ func (g *Graph) AddVertex(v GraphVertex) *GraphError {
 
 	_, ok := g.Vertices[v.GetVertexName()]
 	if ok {
-		return &GraphError{Code: DUP_REQUEST, Str: "Duplicate Vertex Name"}
+		return &GraphError{Code: types.DUP_REQUEST, Str: "Duplicate Vertex Name"}
 	}
 	g.Vertices[n] = v
-	g.EdgeHeap[n] = NewHeap(MIN_HEAP, nil)
+	g.EdgeHeap[n] = common.NewHeap(common.MIN_HEAP, nil)
 	ve := make(map[string]*GraphEdge)
 	g.EdgeMap[n] = ve
 	return nil
@@ -63,7 +112,7 @@ func (g *Graph) addEdgeToGraph(ge *GraphEdge) *GraphError {
 	nm := ge.vfrom.GetVertexName()
 	h, ok := g.EdgeHeap[nm]
 	if !ok {
-		h = NewHeap(MIN_HEAP, nil)
+		h = common.NewHeap(common.MIN_HEAP, nil)
 	}
 	h.EnQueue(ge)
 	g.EdgeHeap[nm] = h
@@ -72,7 +121,7 @@ func (g *Graph) addEdgeToGraph(ge *GraphEdge) *GraphError {
 	es, ok := g.EdgeMap[nm]
 	if !ok {
 		panic("Something really bad, Cannot find Vertex in Map")
-		return &GraphError{Code: DUP_REQUEST, Str: "Duplicate Vertex Name"}
+		return &GraphError{Code: types.DUP_REQUEST, Str: "Duplicate Vertex Name"}
 	}
 	es[ge.vto.GetVertexName()] = ge
 	g.EdgeMap[nm] = es
@@ -86,18 +135,18 @@ func (g *Graph) AddEdge(vf GraphVertex, vt GraphVertex, cost int, costfn EdgeCos
 
 	_, ok := g.Vertices[nf]
 	if !ok {
-		return &GraphError{Code: BAD_REQUEST, Str: "From Vertex is unknown"}
+		return &GraphError{Code: types.BAD_REQUEST, Str: "From Vertex is unknown"}
 	}
 	_, ok = g.Vertices[nt]
 	if !ok {
-		return &GraphError{Code: BAD_REQUEST, Str: "To Vertex is unknown"}
+		return &GraphError{Code: types.BAD_REQUEST, Str: "To Vertex is unknown"}
 	}
 
 	edges, ok := g.EdgeMap[nf]
 	if ok {
 		_, ok := edges[nt]
 		if ok {
-			return &GraphError{Code: DUP_REQUEST, Str: "Duplicated Edge"}
+			return &GraphError{Code: types.DUP_REQUEST, Str: "Duplicated Edge"}
 		}
 	}
 
@@ -135,11 +184,11 @@ func (g *Graph) DeleteEdge(vf GraphVertex, vt GraphVertex) *GraphError {
 
 	_, ok := g.Vertices[nf]
 	if !ok {
-		return &GraphError{Code: BAD_REQUEST, Str: "From Vertex is unknown"}
+		return &GraphError{Code: types.BAD_REQUEST, Str: "From Vertex is unknown"}
 	}
 	_, ok = g.Vertices[nt]
 	if !ok {
-		return &GraphError{Code: BAD_REQUEST, Str: "To Vertex is unknown"}
+		return &GraphError{Code: types.BAD_REQUEST, Str: "To Vertex is unknown"}
 	}
 
 	/* TBD */
