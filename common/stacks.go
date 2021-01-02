@@ -1,4 +1,4 @@
-package gods
+package common
 
 type Stack interface {
 	Pop() interface{}

@@ -1,7 +1,8 @@
-package gods
+package common
 
 import (
 	"fmt"
+	"github.com/rnataraja/gods/types"
 )
 
 /* Heap Types */
@@ -208,21 +209,21 @@ func (h *Heap) HeapTraverse(inorder bool, callBack HeapWalkCallBack) int {
 		for _, v := range h.Nodes {
 			c := callBack(v)
 			switch c {
-			case WALK_FAIL:
-				return WALK_FAIL
-			case WALK_FORWARD:
+			case types.WALK_FAIL:
+				return types.WALK_FAIL
+			case types.WALK_FORWARD:
 				continue
-			case WALK_STOP:
+			case types.WALK_STOP:
 				break
 			default:
-				return WALK_FAIL
+				return types.WALK_FAIL
 			}
 		}
 	} else {
 		/* NOT SUPPORTED YET */
-		return WALK_FAIL
+		return types.WALK_FAIL
 	}
-	return WALK_FINISH
+	return types.WALK_FINISH
 }
 
 func (h *Heap) IsEmpty() bool {

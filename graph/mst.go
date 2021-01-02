@@ -1,6 +1,8 @@
-package gods
+package graph
 
 import (
+	"github.com/rnataraja/gods/common"
+	"github.com/rnataraja/gods/types"
 	"math"
 )
 
@@ -33,7 +35,7 @@ type GraphMst []*VertexMstNode
  * to be updated are in the Heap heap
  * O(v) + O(HeapRebuild)
  */
-func updateVertexCost(refg *Graph, refV GraphVertex, heap *Heap, useDCost bool) bool {
+func updateVertexCost(refg *Graph, refV GraphVertex, heap *common.Heap, useDCost bool) bool {
 
 	var updated bool
 	var disconnected bool
@@ -49,20 +51,19 @@ func updateVertexCost(refg *Graph, refV GraphVertex, heap *Heap, useDCost bool) 
 	disconnected = true
 
 	/* Traverse through the Heap of vertices for which the cost needs to be updated */
-	wres := heap.HeapTraverse(false, func(n HeapNode) int {
+	wres := heap.HeapTraverse(false, func(n common.HeapNode) int {
 
 		var cost int
 
 		vn, ok := n.(*VertexMstNode)
 		if !ok {
-			return WALK_FAIL
+			return types.WALK_FAIL
 		}
-
 
 		if vn.visited {
 			/* This edge in the heap is reachable via some other vertex, so we have something to
-		 	 * pick. Graph is not disconnected yet.C
-		 	 */
+			 * pick. Graph is not disconnected yet.C
+			 */
 			disconnected = false
 		}
 
@@ -73,7 +74,7 @@ func updateVertexCost(refg *Graph, refV GraphVertex, heap *Heap, useDCost bool) 
 			 */
 			cost = refg.DCost
 			if !useDCost {
-				return WALK_FORWARD
+				return types.WALK_FORWARD
 			}
 		} else {
 			/* We have a connection, Lets get the cost and see if we can use this new cost */
@@ -95,10 +96,10 @@ func updateVertexCost(refg *Graph, refV GraphVertex, heap *Heap, useDCost bool) 
 			vn.parent = refV
 			updated = true
 		}
-		return WALK_FORWARD
+		return types.WALK_FORWARD
 	})
 
-	if wres == WALK_FAIL {
+	if wres == types.WALK_FAIL {
 		return false
 	}
 	if disconnected {
@@ -113,7 +114,7 @@ func updateVertexCost(refg *Graph, refV GraphVertex, heap *Heap, useDCost bool) 
 
 func (g *Graph) MinimumSpanningTree(fromV GraphVertex, useDCost bool) (path GraphMst) {
 
-	heap := NewHeap(MAX_HEAP, nil)
+	heap := common.NewHeap(common.MAX_HEAP, nil)
 
 	for _, v := range g.Vertices {
 		var hn VertexMstNode

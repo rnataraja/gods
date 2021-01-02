@@ -1,7 +1,8 @@
-package gods
+package common
 
 import (
 	"fmt"
+	"github.com/rnataraja/gods/types"
 	"math/rand"
 	"testing"
 	"time"
@@ -71,13 +72,13 @@ func drawSkyline(lines []skyline) {
 			pq.HeapTraverse(false, func(hn HeapNode) int {
 				l := hn.(IntNode)
 				if purged {
-					return WALK_FORWARD
+					return types.WALK_FORWARD
 				}
 				if l.cost == lines[i].height {
 					purged = true
-					return WALK_PURGE
+					return types.WALK_PURGE
 				}
-				return WALK_FORWARD
+				return types.WALK_FORWARD
 			})
 
 			now := 0

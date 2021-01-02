@@ -1,4 +1,4 @@
-package gods
+package types
 
 const (
 	SUCCESS        = 0

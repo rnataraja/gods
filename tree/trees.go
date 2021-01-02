@@ -1,7 +1,8 @@
-package gods
+package tree
 
 import (
 	"fmt"
+	"github.com/rnataraja/gods/common"
 )
 
 const (
@@ -207,7 +208,7 @@ func (t *Tree) DebugTree() {
 		return
 	}
 
-	q := NewDynamicQueue()
+	q := common.NewDynamicQueue()
 	qn := debugtreeQelem{n: t.root, p: t.root, level: 1}
 	q.Enqueue(qn)
 
@@ -300,7 +301,7 @@ func (t *Tree) MinMaxHeight() (uint32, uint32) {
 	var currHeight uint32
 
 	minHeight = MAX_TREE_HEIGHT
-	stk := NewStack(0)
+	stk := common.NewStack(0)
 	node := t.root
 	for !isNilNode(node) {
 		currHeight++

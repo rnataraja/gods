@@ -1,7 +1,8 @@
-package gods
+package tree
 
 import (
 	"fmt"
+	"github.com/rnataraja/gods/types"
 	"math"
 	"math/rand"
 	"testing"
@@ -25,7 +26,7 @@ func testWalker(n TreeNodeData) int {
 	mtn := n.(*mytreenode)
 	mtns = append(mtns, mtn)
 	//fmt.Printf("Node %d\n", mtn.cost)
-	return WALK_FORWARD
+	return types.WALK_FORWARD
 }
 
 func TestBstInsertInorder(t *testing.T) {
