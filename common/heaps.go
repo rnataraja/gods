@@ -249,14 +249,14 @@ func (h *Heap) PrintHeap() {
 	fmt.Printf("\n")
 }
 
-func (h *Heap) EnQueue(n HeapNode) {
+func (h *Heap) Enqueue(n HeapNode) {
 	h.Nodes = append(h.Nodes, n)
 	if !h.lock {
 		h.floatUp()
 	}
 }
 
-func (h *Heap) DeQueue() HeapNode {
+func (h *Heap) Dequeue() HeapNode {
 	var n HeapNode
 
 	if h.lock {

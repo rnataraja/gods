@@ -34,7 +34,7 @@ func (v *testVertex) GetVertexName() string {
 }
 
 func loadGraphs() error {
-	file, err := os.Open("test_data/graph.dat")
+	file, err := os.Open("../test_data/graph.dat")
 	if err != nil {
 		fmt.Printf("Failed to Read Graph Data file")
 		return err
