@@ -34,7 +34,7 @@ Graph:Two
 A,B,C,D,E,F,G
 A:B 7,C 1,D 4
 B:C 1,D 3
-C:D 8,B 1
+C:D 1,B 1
 D:E 2
 E:F 6,G 9
 F:G 1
@@ -45,7 +45,7 @@ F:G 1
 #   (A)-----(B)     (C)----(D)
 #    
 #
-Graph: Disjoint
+Graph:Disjoint
 A,B,C,D
 A:B 9
 C:D 4
@@ -55,7 +55,7 @@ C:D 4
 #        4
 #   (A)----(B)   (C)
 #
-Graph: Disconnected
+Graph:Disconnected
 A,B,C
 A:B 4
 

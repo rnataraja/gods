@@ -161,7 +161,7 @@ func (g *Graph) AddEdge(vf GraphVertex, vt GraphVertex, cost int, costfn EdgeCos
 		ge.Cost = cost
 		ge.CostFn = costfn
 		ge.vfrom = vt
-		ge.vto = vt
+		ge.vto = vf
 		g.addEdgeToGraph(ge)
 		if err != nil {
 			/* TBD REMOVE PREVIOUS EDGE FROM GRAPH */
