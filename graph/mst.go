@@ -133,14 +133,14 @@ func (g *Graph) MinimumSpanningTree(fromV GraphVertex, useDCost bool) (path Grap
 		} else {
 			hn = VertexMstNode{v: v, cost: math.MaxInt32, parent: nil}
 		}
-		heap.EnQueue(&hn)
+		heap.Enqueue(&hn)
 	}
 
 	/* We have a heap and we start dequeqing and updating cost of all the
 	 * vertices left in the heap
 	 * O(v) * (O(v) + O(BuildHeap)
 	 */
-	for n := heap.DeQueue(); n != nil; n = heap.DeQueue() {
+	for n := heap.Dequeue(); n != nil; n = heap.Dequeue() {
 		vert, _ := n.(*VertexMstNode)
 		path = append(path, vert)
 		if !updateVertexCost(g, vert.v, heap, useDCost) {

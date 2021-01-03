@@ -37,8 +37,6 @@ type Graph struct {
 	EdgeMap  map[string]map[string]*GraphEdge // A Map of all Edges for each Vertex
 }
 
-type Path []GraphVertex
-
 /* Heap Implementor */
 func (ge *GraphEdge) GetHeapNodeCost() int {
 
@@ -100,9 +98,6 @@ func (g *Graph) AddVertex(v GraphVertex) *GraphError {
 		return &GraphError{Code: types.DUP_REQUEST, Str: "Duplicate Vertex Name"}
 	}
 	g.Vertices[n] = v
-	g.EdgeHeap[n] = common.NewHeap(common.MIN_HEAP, nil)
-	ve := make(map[string]*GraphEdge)
-	g.EdgeMap[n] = ve
 	return nil
 }
 
@@ -113,18 +108,17 @@ func (g *Graph) addEdgeToGraph(ge *GraphEdge) *GraphError {
 	h, ok := g.EdgeHeap[nm]
 	if !ok {
 		h = common.NewHeap(common.MIN_HEAP, nil)
+		g.EdgeHeap[nm] = h
 	}
-	h.EnQueue(ge)
-	g.EdgeHeap[nm] = h
+	h.Enqueue(ge)
 
 	/* Add the Edge to vertex Edge Map*/
 	es, ok := g.EdgeMap[nm]
 	if !ok {
-		panic("Something really bad, Cannot find Vertex in Map")
-		return &GraphError{Code: types.DUP_REQUEST, Str: "Duplicate Vertex Name"}
+		es = make(map[string]*GraphEdge)
+		g.EdgeMap[nm] = es
 	}
 	es[ge.vto.GetVertexName()] = ge
-	g.EdgeMap[nm] = es
 	return nil
 }
 
@@ -167,7 +161,7 @@ func (g *Graph) AddEdge(vf GraphVertex, vt GraphVertex, cost int, costfn EdgeCos
 		ge.Cost = cost
 		ge.CostFn = costfn
 		ge.vfrom = vt
-		ge.vto = vt
+		ge.vto = vf
 		g.addEdgeToGraph(ge)
 		if err != nil {
 			/* TBD REMOVE PREVIOUS EDGE FROM GRAPH */

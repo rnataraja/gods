@@ -34,7 +34,7 @@ type HeapWalkCallBack func(HeapNode) int
 
 func logN(n uint) uint {
 	if n == 0 {
-		panic("Logarithmic of zero is undefined")
+		return 0
 	}
 	l := -1
 	for n != 0 {
@@ -243,20 +243,20 @@ func (h *Heap) PeekAt() (n HeapNode) {
 
 func (h *Heap) PrintHeap() {
 	fmt.Printf("Heap is ")
-	for i, v := range h.Nodes {
-		fmt.Printf("%d: %d ", i, v.GetHeapNodeCost())
+	for _, v := range h.Nodes {
+		fmt.Printf("%s  ", v.Serialize())
 	}
 	fmt.Printf("\n")
 }
 
-func (h *Heap) EnQueue(n HeapNode) {
+func (h *Heap) Enqueue(n HeapNode) {
 	h.Nodes = append(h.Nodes, n)
 	if !h.lock {
 		h.floatUp()
 	}
 }
 
-func (h *Heap) DeQueue() HeapNode {
+func (h *Heap) Dequeue() HeapNode {
 	var n HeapNode
 
 	if h.lock {
@@ -269,14 +269,15 @@ func (h *Heap) DeQueue() HeapNode {
 
 	/* Swap the Last element with the first element */
 	n = h.Nodes[0]
-	fmt.Printf("Length of Nodes %d\n", len(h.Nodes))
+	fmt.Printf("Dequeue New Length of Nodes %d %s \n", len(h.Nodes), h.Nodes[0].Serialize())
 
 	h.Nodes[0] = h.Nodes[len(h.Nodes)-1]
 	h.Nodes = h.Nodes[:len(h.Nodes)-1]
-
-	/* Now sink it down to the bottom */
-	h.sinkDown(0)
-
+	if len(h.Nodes) > 0 {
+		/* Now sink it down to the bottom */
+		h.sinkDown(0)
+		fmt.Printf("Dequeue New Length of Nodes %d %s \n", len(h.Nodes), h.Nodes[0].Serialize())
+	}
 	return n
 }
 

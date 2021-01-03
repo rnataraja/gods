@@ -34,7 +34,7 @@ func (v *testVertex) GetVertexName() string {
 }
 
 func loadGraphs() error {
-	file, err := os.Open("test_data/graph.dat")
+	file, err := os.Open("../test_data/graph.dat")
 	if err != nil {
 		fmt.Printf("Failed to Read Graph Data file")
 		return err
@@ -73,12 +73,15 @@ func loadGraphs() error {
 			tg := tGraphs[name]
 			graph := tg.graph
 			tverts := make(map[string]*testVertex, len(verts))
+			fmt.Printf("Vertices ")
 			for _, v := range verts {
+				fmt.Printf("%s ", v)
 				vert := new(testVertex)
 				vert.name = v
 				tverts[v] = vert
 				graph.AddVertex(&testVertex{name: v})
 			}
+			fmt.Printf("\n")
 			tg.verts = tverts
 			tGraphs[name] = tg
 			state = "edges"
@@ -100,6 +103,7 @@ func loadGraphs() error {
 					return nil
 				}
 				cost, _ := strconv.ParseInt(einfo[1], 10, 32)
+				fmt.Printf("Edge %s -> %s Cost %d \n", vf.GetVertexName(), vt.GetVertexName(), cost)
 				tg.graph.AddEdge(vf, vt, int(cost), nil)
 			}
 		}
@@ -170,6 +174,30 @@ func TestMstAbcdGraph(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestDijkstraLoadedGraphs(t *testing.T) {
+	fmt.Println("Performing MST test for Loaded Graphs")
+	for k, tg := range tGraphs {
+		fmt.Printf("Dijkstra for Graph %s\n", k)
+
+		if k != "Disjoint" {
+			continue
+		}
+		paths := tg.graph.Dijkstra(tg.verts["A"])
+		if paths == nil {
+			fmt.Printf("Failed to obtain Shortest Paths for Graph %s\n", k)
+		}
+		for k, v := range paths {
+			fmt.Printf("Path for Vertex %s : ", k)
+			for _, v2 := range v {
+				fmt.Printf("%s <- ", v2.GetVertexName())
+			}
+			fmt.Printf("\n")
+		}
+		break
+	}
+	fmt.Println("Done Calculating Shortest Path for Loaded Graphs")
 }
 
 func TestMain(m *testing.M) {
